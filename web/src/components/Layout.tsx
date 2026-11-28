@@ -100,6 +100,10 @@ export function Layout() {
             <a href="/features">Features</a>
             <a href="/faq">Questions</a>
           </nav>
+          <p>
+            Built by <a href="https://github.com/Jevoel16">Sprucetrap</a>. Source-available under
+            the <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>.
+          </p>
         </footer>
       </div>
     </TourProvider>

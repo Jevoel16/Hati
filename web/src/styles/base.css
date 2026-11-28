@@ -216,29 +216,36 @@ a {
   stroke-linejoin: round;
 }
 
+/* Quiet on purpose: the links and the credit share one line and wrap on narrow screens. */
 .site-footer {
-  display: grid;
-  gap: var(--s3);
-  padding-block: var(--s5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s5);
+  padding-block: var(--s2);
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: var(--t-sm);
 }
+.site-footer a {
+  color: inherit;
+}
+.site-footer a:hover {
+  color: var(--ink);
+}
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--s5);
+  gap: 0 var(--s4);
 }
 .footer-nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--ink);
-  font-size: var(--t-md);
-  font-weight: 500;
 }
 .footer-nav a[aria-current='page'] {
-  color: var(--accent);
+  color: var(--ink);
   text-decoration-thickness: 2px;
 }
 
