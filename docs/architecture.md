@@ -125,7 +125,7 @@ flowchart LR
   active -->|"POST /api/auth/sign-in<br/>email + password"| active
 ```
 
-- The cookie `hati_session` (httpOnly, SameSite Lax, Secure in production) holds a JWT with only a session id. Each request looks that id up in `sessions`, so sign-out and password changes end sessions at once ([decision 8](decisions.md#8-a-signed-cookie-that-points-at-a-session-row)).
+- The cookie `hati_session` (httpOnly, SameSite Lax; in production Secure and named `__Host-hati_session`, so only this exact host can set it) holds a JWT with only a session id. Each request looks that id up in `sessions`, so sign-out and password changes end sessions at once ([decision 8](decisions.md#8-a-signed-cookie-that-points-at-a-session-row)).
 - Passwords are hashed with bcrypt. Accounts created before usernames existed sit in `username_pending` until they pick one.
 - Account and membership states are listed in [state-machines.md](state-machines.md); the security measures are in [security.md](security.md).
 

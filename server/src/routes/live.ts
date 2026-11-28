@@ -3,7 +3,7 @@ import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { Ctx } from '../context.js';
 import { isAllowedOrigin } from '../middleware/guards.js';
-import { SESSION_COOKIE } from '../middleware/session.js';
+import { sessionCookieName } from '../middleware/session.js';
 import { resolveSession } from '../services/auth.js';
 import { createLiveHub } from '../services/live.js';
 import * as schemas from './schemas.js';
@@ -39,7 +39,10 @@ export function attachLive(server: Server, ctx: Ctx): { close(): void } {
       if (!isAllowedOrigin(ctx.config, req.headers.origin, host)) {
         return refuse(socket, '403 Forbidden');
       }
-      const auth = await resolveSession(ctx, readCookie(req.headers.cookie, SESSION_COOKIE));
+      const auth = await resolveSession(
+        ctx,
+        readCookie(req.headers.cookie, sessionCookieName(ctx.config)),
+      );
       if (auth?.user.status !== 'active') return refuse(socket, '401 Unauthorized');
       const userId = auth.user.id;
       wss.handleUpgrade(req, socket, head, (ws) => onConnection(ws, userId));

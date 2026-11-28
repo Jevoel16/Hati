@@ -5,21 +5,29 @@ import type { SessionWithUser } from '../data/sessions.js';
 import { setupRequired, unauthorized } from '../errors.js';
 import { resolveSession, TOKEN_MAX_AGE_SECONDS } from '../services/auth.js';
 
-export const SESSION_COOKIE = 'hati_session';
+// __Host- makes the browser accept the cookie only from this exact host, over HTTPS, for
+// every path. It needs Secure, so local http development keeps the plain name.
+export const sessionCookieName = (config: Pick<Config, 'isProduction'>): string =>
+  config.isProduction ? '__Host-hati_session' : 'hati_session';
 
 // httpOnly keeps the token away from scripts; Lax stops other sites sending it on POSTs.
-export const sessionCookieOptions = (config: Config): CookieOptions => ({
+// Clearing uses the same attributes, or the browser ignores it for a __Host- cookie.
+export const sessionCookieBase = (config: Config): CookieOptions => ({
   httpOnly: true,
   secure: config.isProduction,
   sameSite: 'lax',
   path: '/',
+});
+
+export const sessionCookieOptions = (config: Config): CookieOptions => ({
+  ...sessionCookieBase(config),
   maxAge: TOKEN_MAX_AGE_SECONDS * 1000,
 });
 
 export const loadSession =
   (ctx: Ctx): RequestHandler =>
   async (req, res, next) => {
-    res.locals.auth = await resolveSession(ctx, req.cookies?.[SESSION_COOKIE]);
+    res.locals.auth = await resolveSession(ctx, req.cookies?.[sessionCookieName(ctx.config)]);
     next();
   };
 

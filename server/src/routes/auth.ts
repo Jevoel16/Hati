@@ -3,7 +3,12 @@ import jwt from 'jsonwebtoken';
 import type { Ctx } from '../context.js';
 import type { SessionWithUser } from '../data/sessions.js';
 import { rateLimit } from '../middleware/guards.js';
-import { currentAuth, SESSION_COOKIE, sessionCookieOptions } from '../middleware/session.js';
+import {
+  currentAuth,
+  sessionCookieBase,
+  sessionCookieName,
+  sessionCookieOptions,
+} from '../middleware/session.js';
 import { notFound } from '../errors.js';
 import * as auth from '../services/auth.js';
 import * as paymentQr from '../services/paymentQr.js';
@@ -30,7 +35,7 @@ export function authRoutes(ctx: Ctx): Router {
   };
 
   const startSession = (res: Response, token: string) =>
-    res.cookie(SESSION_COOKIE, token, sessionCookieOptions(config));
+    res.cookie(sessionCookieName(config), token, sessionCookieOptions(config));
 
   router.get('/providers', (_req, res) => {
     res.json({
@@ -85,7 +90,9 @@ export function authRoutes(ctx: Ctx): Router {
 
   router.post('/sign-out', async (_req, res) => {
     await auth.signOut(ctx, currentAuth(res).sessionId);
-    res.clearCookie(SESSION_COOKIE, { path: '/' });
+    res.clearCookie(sessionCookieName(config), sessionCookieBase(config));
+    // Also drops the HTTP cache. Storage is kept: it only holds the theme choice.
+    res.set('Clear-Site-Data', '"cache", "cookies"');
     res.status(204).end();
   });
 

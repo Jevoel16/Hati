@@ -33,7 +33,12 @@ const fakeProviderFetch = (async (input: string | URL | Request, init?: RequestI
   return json({ id: [...email].reduce((sum, ch) => sum + ch.charCodeAt(0), 0), name });
 }) as typeof fetch;
 
-export type Reply<T = any> = { status: number; body: T; location: string | null }; // eslint-disable-line @typescript-eslint/no-explicit-any -- test bodies are asserted field by field
+export type Reply<T = any> = {
+  status: number;
+  body: T;
+  location: string | null;
+  headers: Headers;
+}; // eslint-disable-line @typescript-eslint/no-explicit-any -- test bodies are asserted field by field
 
 export type Client = {
   cookieHeader(): string;
@@ -97,6 +102,7 @@ export async function startTestApp(options: { authLimit?: number; cronSecret?: s
         status: response.status,
         body: response.headers.get('content-type')?.includes('json') ? JSON.parse(text) : null,
         location: response.headers.get('location'),
+        headers: response.headers,
       };
     }
     return {
