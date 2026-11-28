@@ -95,40 +95,110 @@
     </header>
 
     <main id="main" class="page detail">
-      <h1>Features</h1>
-      <ul class="points">
-        <li>
+      <div class="intro-text">
+        <h1>Features</h1>
+        <p class="lede">What Hati does, from the first shared bill to the last payment.</p>
+      </div>
+
+      <div class="features">
+        <article class="feature feature--main">
           <h2>Live for everyone</h2>
-          <p>Balances and an activity feed update on every member’s screen, with no refresh.</p>
-        </li>
-        <li>
+          <p>
+            Add a bill and every member’s balance and activity feed update on their screen, with no
+            refresh.
+          </p>
+          <div class="specimen">
+            <ul class="specimen-feed">
+              <li>
+                <span><strong>Bea Santos</strong> added “Electricity” for ₱2,840.00</span>
+                <span class="muted">7:42 PM</span>
+              </li>
+              <li>
+                <span><strong>Dana Lim</strong> added “Groceries” for ₱1,980.00</span>
+                <span class="muted">7:40 PM</span>
+              </li>
+            </ul>
+            <p class="specimen-total">You are owed <span class="num">₱7,319.85</span></p>
+          </div>
+        </article>
+
+        <article class="feature">
           <h2>Exact to the centavo</h2>
           <p>Shares always add up to the bill, however you split it.</p>
-        </li>
-        <li>
+          <div class="specimen">
+            <p class="specimen-label">₱1,000.00, split equally three ways</p>
+            <ul class="specimen-rows">
+              <li><span>Bea</span><span class="num">₱333.34</span></li>
+              <li><span>Carlo</span><span class="num">₱333.33</span></li>
+              <li><span>Dana</span><span class="num">₱333.33</span></li>
+              <li class="specimen-sum"><span>Total</span><span class="num">₱1,000.00</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature">
           <h2>Payment QRs</h2>
           <p>
-            Your GCash, Maya and bank InstaPay QRs. The payer picks one and gets the exact amount
-            owed filled in.
+            Save your GCash, Maya and bank InstaPay QRs. The payer picks one and gets the exact
+            amount owed filled in.
           </p>
-        </li>
-        <li>
+          <div class="specimen">
+            <p class="specimen-label">Pay Bea Santos <span class="num">₱2,308.89</span> with</p>
+            <ul class="specimen-rows specimen-choices">
+              <li class="is-picked"><span>GCash</span><span>Amount filled in</span></li>
+              <li><span>Maya</span></li>
+              <li><span>Landbank</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature">
           <h2>Fewest payments</h2>
           <p>Hati settles the whole group with as few transfers as possible.</p>
-        </li>
-        <li>
+          <div class="specimen">
+            <p class="specimen-label">Three payments settle the group</p>
+            <ul class="specimen-rows">
+              <li><span>Dana pays you</span><span class="num">₱3,399.84</span></li>
+              <li><span>Bea pays you</span><span class="num">₱2,308.89</span></li>
+              <li><span>Carlo pays you</span><span class="num">₱1,611.12</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature">
           <h2>Spending summary</h2>
           <p>See what the group spent by category and by month.</p>
-        </li>
-        <li>
+          <div class="specimen">
+            <p class="specimen-label">November</p>
+            <ul class="specimen-bars">
+              <li>
+                <span>Rent</span><span class="num">₱12,000.00</span>
+                <span class="bar bar--full" aria-hidden="true"></span>
+              </li>
+              <li>
+                <span>Utilities</span><span class="num">₱4,260.00</span>
+                <span class="bar bar--third" aria-hidden="true"></span>
+              </li>
+              <li>
+                <span>Groceries</span><span class="num">₱3,150.00</span>
+                <span class="bar bar--quarter" aria-hidden="true"></span>
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="features-plain">
+        <article>
           <h2>Private groups</h2>
-          <p>Sign in with Google or GitHub; group data is visible to its members only.</p>
-        </li>
-        <li>
+          <p>Sign in with Google or GitHub. A group’s data is visible to its members only.</p>
+        </article>
+        <article>
           <h2>Anywhere</h2>
           <p>Works on a phone or a desktop, in light or dark mode, and with the keyboard alone.</p>
-        </li>
-      </ul>
+        </article>
+      </div>
+
       <p><a class="button" href="/sign-in">Start a group</a></p>
     </main>
 

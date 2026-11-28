@@ -95,34 +95,65 @@
     </header>
 
     <main id="main" class="page detail">
-      <h1>Questions</h1>
+      <div class="intro-text">
+        <h1>Questions</h1>
+        <p class="lede">Money, the name and the cost.</p>
+      </div>
+
       <dl class="faq">
         <div>
           <dt>Does Hati move money?</dt>
           <dd>
-            No. Hati only keeps the record. You pay each other however you like, then record it.
+            <p>No. You pay each other in your own app, and Hati keeps the record.</p>
+            <div class="flow">
+              <div class="flow-step flow-step--outside">
+                <h3>Pay in your app</h3>
+                <p>GCash, Maya or your bank, outside Hati.</p>
+              </div>
+              <span class="flow-arrow" aria-hidden="true"></span>
+              <div class="flow-step">
+                <h3>Mark as paid</h3>
+                <p>Add the reference number in Hati.</p>
+              </div>
+              <span class="flow-arrow" aria-hidden="true"></span>
+              <div class="flow-step flow-step--screen">
+                <h3>They confirm</h3>
+                <p><span class="state state--confirmed">Confirmed</span> It counts for everyone.</p>
+              </div>
+            </div>
           </dd>
         </div>
         <div>
           <dt>Can I pay with GCash, Maya or my bank?</dt>
           <dd>
-            Yes. Add the InstaPay QR of each wallet or bank you use on your account page. The people
-            who owe you pick the one they can pay into and get it with the exact amount filled in,
-            ready to scan or share in the group chat.
+            <p>
+              Yes. Add the InstaPay QR of each wallet or bank you use on your account page. The
+              people who owe you pick the one they can pay into and get it with the exact amount
+              filled in, ready to scan or share in the group chat.
+            </p>
           </dd>
         </div>
         <div>
           <dt>What does “Hati” mean?</dt>
-          <dd>It is Filipino for “to split”.</dd>
+          <dd>
+            <p class="entry">
+              <span class="entry-word" lang="fil">hati</span>
+              <span class="entry-kind">Filipino</span>
+            </p>
+            <p>To split. That’s what the app does with every bill.</p>
+          </dd>
         </div>
         <div>
           <dt>Is it free?</dt>
           <dd>
-            Yes. Hati is a student project for ITE183, and its code is public on
-            <a href="https://github.com/Jevoel16">GitHub</a>.
+            <p>
+              Yes. Hati is a student project for ITE183, and its code is public on
+              <a href="https://github.com/Jevoel16/Hati">GitHub</a>.
+            </p>
           </dd>
         </div>
       </dl>
+
       <p><a class="button" href="/sign-in">Start a group</a></p>
     </main>
 
