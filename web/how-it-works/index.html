@@ -95,29 +95,188 @@
     </header>
 
     <main id="main" class="page detail">
-      <h1>How it works</h1>
-      <ol class="steps">
-        <li>
-          <h2>Create a group</h2>
-          <p>Make one for your house, project or trip, and share its invite link or QR code.</p>
+      <div class="intro-text">
+        <h1>How it works</h1>
+        <p class="lede">From signing in to everyone paid back, in six steps.</p>
+      </div>
+
+      <ol class="phases">
+        <li class="phase">
+          <h2>Sign in</h2>
+          <div class="pick">
+            <p class="pick-label">Pick one</p>
+            <div class="pick-options">
+              <div class="flow-step">
+                <h3>Google or GitHub</h3>
+                <p>
+                  Your first sign-in creates the account. Then you choose a username and a password.
+                </p>
+              </div>
+              <div class="flow-step">
+                <h3>Email and password</h3>
+                <p>For when you already have a password.</p>
+              </div>
+              <div class="flow-step">
+                <h3>The demo</h3>
+                <p>A sample boarding house with four people. It resets every day.</p>
+              </div>
+            </div>
+          </div>
+          <span class="flow-arrow flow-arrow--down" aria-hidden="true"></span>
+          <div class="flow-step flow-step--screen">
+            <h3>Your groups</h3>
+            <p>A short tour shows the basics. Skip it any time, or replay it from your account.</p>
+          </div>
         </li>
-        <li>
+
+        <li class="phase">
+          <h2>Start or join a group</h2>
+          <div class="pick">
+            <p class="pick-label">Pick one</p>
+            <div class="pick-options">
+              <div class="flow-step">
+                <h3>Start a group</h3>
+                <p>
+                  Name it and pick its currency: pesos by default, or USD, EUR, JPY, SGD, KRW or
+                  HKD. You become its admin.
+                </p>
+              </div>
+              <div class="flow-step">
+                <h3>Join one</h3>
+                <p>
+                  Open the invite link, type the code, or scan the group’s QR code. A photo or
+                  screenshot of it works too.
+                </p>
+              </div>
+            </div>
+          </div>
+          <span class="flow-arrow flow-arrow--down" aria-hidden="true"></span>
+          <div class="flow-step">
+            <h3>Invite the others</h3>
+            <p>On the Members tab, copy the invite link or show its QR code.</p>
+          </div>
+        </li>
+
+        <li class="phase">
+          <h2>Add your payment QRs</h2>
+          <p class="phase-note">Optional, for peso groups.</p>
+          <div class="flow">
+            <div class="flow-step">
+              <h3>Account page</h3>
+              <p>Add a screenshot of your InstaPay QR from GCash, Maya, Landbank or any bank.</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <div class="flow-step">
+              <h3>Up to five saved</h3>
+              <p>
+                Hati reads the QR in your browser and keeps only its text. People who owe you pick
+                one when they pay.
+              </p>
+            </div>
+          </div>
+        </li>
+
+        <li class="phase">
           <h2>Add each expense</h2>
-          <p>Say who paid, then split it equally, by exact amounts or by percentage.</p>
+          <div class="flow">
+            <div class="flow-step">
+              <h3>Add expense</h3>
+              <p>Say what it was for, the amount, who paid, the date and a category.</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <div class="flow-step">
+              <h3>Choose the split</h3>
+              <p>Equally, by exact amounts or by percentage.</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <div class="flow-step flow-step--screen">
+              <h3>Everyone sees it</h3>
+              <p>The new balances show up on every member’s screen, with no refresh.</p>
+            </div>
+          </div>
+          <p class="phase-note">Repeat for every shared bill.</p>
         </li>
-        <li>
+
+        <li class="phase">
           <h2>See who owes whom</h2>
-          <p>Hati works out each balance and the fewest payments that settle everyone.</p>
+          <div class="flow">
+            <div class="flow-step flow-step--screen">
+              <h3>Balances</h3>
+              <p>Each person’s balance, to the centavo.</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <div class="flow-step flow-step--screen">
+              <h3>Fewest payments</h3>
+              <p>The shortest list of who pays whom, and how much, to settle the whole group.</p>
+            </div>
+          </div>
         </li>
-        <li>
+
+        <li class="phase">
           <h2>Settle up</h2>
-          <p>
-            Pick one of the payee’s InstaPay QRs, which shows the exact amount, then record the
-            payment with its reference number. Once the payee confirms it, the balances adjust for
-            the whole group.
+          <p class="phase-note">
+            Hati never moves money. It tells you who to pay and keeps the record.
           </p>
+          <div class="lanes">
+            <div class="lane">
+              <h3>You, paying</h3>
+              <div class="flow-step">
+                <h4>Show QR</h4>
+                <p>Pick one of their QRs. It already has the exact amount.</p>
+              </div>
+              <span class="flow-arrow flow-arrow--down" aria-hidden="true"></span>
+              <div class="flow-step flow-step--outside">
+                <h4>Pay in your app</h4>
+                <p>
+                  Scan it in GCash, Maya or your bank app, outside Hati, and keep the reference
+                  number.
+                </p>
+              </div>
+              <span class="flow-arrow flow-arrow--down" aria-hidden="true"></span>
+              <div class="flow-step">
+                <h4>Mark as paid</h4>
+                <p>
+                  Enter the reference number. The payment shows as
+                  <span class="state state--pending">Pending</span>
+                </p>
+              </div>
+            </div>
+
+            <p class="handoff">
+              <span class="flow-arrow" aria-hidden="true"></span>
+              They get the pending payment
+            </p>
+
+            <div class="lane">
+              <h3>The person you paid</h3>
+              <div class="flow-step flow-step--outside">
+                <h4>Check their app</h4>
+                <p>They look for your reference number in GCash, Maya or their bank.</p>
+              </div>
+              <span class="flow-arrow flow-arrow--down" aria-hidden="true"></span>
+              <div class="lane-choices">
+                <div class="flow-step">
+                  <h4>Confirm</h4>
+                  <p>
+                    <span class="state state--confirmed">Confirmed</span> Counts toward everyone’s
+                    balance.
+                  </p>
+                </div>
+                <div class="flow-step">
+                  <h4>Reject</h4>
+                  <p><span class="state state--rejected">Rejected</span> Doesn’t count.</p>
+                </div>
+              </div>
+              <p class="phase-note">
+                Paid in cash? The person who got it records it, and it counts right away.
+              </p>
+            </div>
+          </div>
+          <span class="flow-arrow flow-arrow--down" aria-hidden="true"></span>
+          <p class="settled">Once every payment is confirmed, everyone is back to ₱0.00.</p>
         </li>
       </ol>
+
       <p><a class="button" href="/sign-in">Open the demo</a></p>
     </main>
 

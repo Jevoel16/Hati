@@ -75,27 +75,263 @@ figcaption {
   color: var(--owes);
 }
 
-.steps {
+/* How it works: numbered phases down a rail, steps joined by arrows inside each phase. */
+.intro-text {
+  display: grid;
+  gap: var(--s2);
+}
+.detail > .phases {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  counter-reset: phase;
+}
+.phase {
+  position: relative;
   display: grid;
   gap: var(--s3);
-  counter-reset: step;
+  padding: 0 0 var(--s7) calc(2.75rem + var(--s4));
+  counter-increment: phase;
 }
-.steps li {
+.phase::before {
+  content: counter(phase);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  gap: var(--s1) 0;
-  counter-increment: step;
-}
-.steps li > * {
-  grid-column: 2;
-}
-.steps li::before {
-  grid-row: span 2;
-  content: counter(step);
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--font-display);
+  font-size: var(--t-lg);
+}
+.phase::after {
+  content: '';
+  position: absolute;
+  left: calc(1.375rem - 1px);
+  top: calc(2.75rem + var(--s2));
+  bottom: var(--s2);
+  width: 2px;
+  background: var(--line);
+}
+.phase:last-child {
+  padding-bottom: 0;
+}
+.phase:last-child::after {
+  display: none;
+}
+.phase > h2 {
   font-size: var(--t-xl);
-  line-height: 1;
+  line-height: 2.75rem;
+}
+.phase-note {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.flow {
+  display: flex;
+  align-items: stretch;
+}
+.flow-step {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--s1);
+  align-content: start;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  background: var(--bg);
+}
+.flow-step :is(h3, h4) {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+.flow-step p {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  text-wrap: pretty;
+}
+.flow-step--screen {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.flow-step--outside {
+  border-color: var(--owes);
+  background: color-mix(in srgb, var(--owes) 8%, var(--bg));
+}
+
+.flow-arrow {
+  flex: 0 0 2rem;
+  align-self: center;
+  position: relative;
+  height: 2px;
+  margin-inline: var(--s2) var(--s3);
+  background: var(--accent);
+}
+.flow-arrow::after {
+  content: '';
+  position: absolute;
+  right: -7px;
+  top: -5px;
+  border: 6px solid transparent;
+  border-left: 8px solid var(--accent);
+  border-right: 0;
+}
+.flow-arrow--down {
+  display: block;
+  width: 2px;
+  height: var(--s5);
+  margin: 0 0 var(--s2) var(--s6);
+}
+.flow-arrow--down::after {
+  right: auto;
+  left: -5px;
+  top: auto;
+  bottom: -7px;
+  border: 6px solid transparent;
+  border-top: 8px solid var(--accent);
+  border-bottom: 0;
+}
+
+.pick {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: 1px dashed var(--line);
+  border-radius: calc(var(--r2) + var(--s3));
+}
+.pick-label {
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+.pick-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--s2);
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--s4);
+  align-items: start;
+}
+.lane {
+  display: grid;
+  padding: var(--s3);
+  border-radius: calc(var(--r2) + var(--s3));
+  background: var(--surface);
+}
+.lane > h3 {
+  margin-bottom: var(--s3);
+  font-size: var(--t-lg);
+}
+.lane-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.handoff {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  max-width: 8rem;
+  text-align: center;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.handoff .flow-arrow {
+  width: 4rem;
+  margin: 0;
+}
+
+.state {
+  display: inline-block;
+  padding: 0 var(--s2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.state--pending {
+  color: var(--owes);
+}
+.state--confirmed {
   color: var(--accent);
+}
+.state--rejected {
+  color: var(--danger);
+}
+.settled {
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r2);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 47.99rem) {
+  .flow {
+    flex-direction: column;
+  }
+  .flow > .flow-arrow,
+  .handoff .flow-arrow {
+    flex: none;
+    align-self: flex-start;
+    width: 2px;
+    height: var(--s5);
+    margin: var(--s1) 0 var(--s3) var(--s6);
+  }
+  .flow > .flow-arrow::after,
+  .handoff .flow-arrow::after {
+    right: auto;
+    left: -5px;
+    top: auto;
+    bottom: -7px;
+    border: 6px solid transparent;
+    border-top: 8px solid var(--accent);
+    border-bottom: 0;
+  }
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .handoff {
+    max-width: none;
+    justify-items: start;
+    text-align: start;
+  }
+  .handoff .flow-arrow {
+    margin-bottom: 0;
+  }
+  .phase {
+    padding-left: calc(2.25rem + var(--s3));
+  }
+  .phase::before {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .phase::after {
+    left: calc(1.125rem - 1px);
+    top: calc(2.25rem + var(--s2));
+  }
+  .phase > h2 {
+    line-height: 2.25rem;
+  }
+}
+@media (max-width: 22rem) {
+  .lane-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .points,
@@ -108,8 +344,7 @@ figcaption {
   display: grid;
   gap: var(--s1);
 }
-.points h2,
-.steps h2 {
+.points h2 {
   font-size: var(--t-lg);
 }
 .faq dt {
