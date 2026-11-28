@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api.ts';
 import { useSubmission } from '../lib/hooks.ts';
 import { useSession } from '../lib/session.tsx';
-import { TextField } from './Field.tsx';
+import { PasswordField } from './Field.tsx';
 import { fieldError, FormError, SubmitButton } from './States.tsx';
 
 const MIN_LENGTH = 10;
@@ -50,27 +50,24 @@ export function PasswordForm({
   return (
     <form className="stack" onSubmit={(event) => void onSubmit(event)} noValidate>
       {askCurrent && (
-        <TextField
+        <PasswordField
           label="Current password"
-          type="password"
           autoComplete="current-password"
           value={current}
           onChange={(e) => setCurrent(e.target.value)}
           error={fieldError(submission, 'currentPassword')}
         />
       )}
-      <TextField
+      <PasswordField
         label="New password"
-        type="password"
         autoComplete="new-password"
         hint={`At least ${MIN_LENGTH} characters.`}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         error={localError.password ?? fieldError(submission, 'password')}
       />
-      <TextField
+      <PasswordField
         label="Repeat new password"
-        type="password"
         autoComplete="new-password"
         value={repeat}
         onChange={(e) => setRepeat(e.target.value)}

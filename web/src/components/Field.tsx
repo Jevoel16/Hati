@@ -1,4 +1,10 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import {
+  useId,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from 'react';
 import { currencySymbol } from '../lib/money.ts';
 import { CURRENCIES, type Currency } from '../lib/types.ts';
 
@@ -43,6 +49,37 @@ export function TextField(props: Common & InputHTMLAttributes<HTMLInputElement>)
         aria-describedby={describedBy(id, props)}
         {...input}
       />
+    </Wrapper>
+  );
+}
+
+// A password input with a Show button, so people can check what they typed.
+export function PasswordField(props: Common & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const { label, error, hint, ...input } = props;
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  return (
+    <Wrapper id={id} label={label} error={error} hint={hint}>
+      <div className="password-input">
+        <input
+          id={id}
+          type={shown ? 'text' : 'password'}
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, props)}
+          {...input}
+        />
+        <button
+          type="button"
+          className="button button--link"
+          aria-label={`Show ${label.toLowerCase()}`}
+          aria-pressed={shown}
+          onClick={() => setShown((s) => !s)}
+        >
+          Show
+        </button>
+      </div>
     </Wrapper>
   );
 }

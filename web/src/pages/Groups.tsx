@@ -119,7 +119,7 @@ export default function Groups() {
                 <p>You are not in a group yet. Create one below, or join with an invite code.</p>
               </EmptyState>
             ) : (
-              <ul className="list">
+              <ul className="list" role="list">
                 {items.map((group) => (
                   <li key={group.id}>
                     <div className="list-main">

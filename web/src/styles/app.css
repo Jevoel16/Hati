@@ -92,6 +92,27 @@ main {
   font-weight: 600;
   font-size: var(--t-sm);
 }
+/* The Show button sits inside the password box, on the right. */
+.password-input {
+  display: grid;
+}
+.password-input > * {
+  grid-area: 1 / 1;
+}
+.field .password-input input {
+  padding-inline-end: 4.5rem;
+}
+.field .password-input .button {
+  justify-self: end;
+  min-height: 42px;
+  width: auto;
+  margin: 1px;
+}
+/* Pressed shows the password; dropping the underline marks it without moving anything. */
+.password-input .button[aria-pressed='true'] {
+  text-decoration: none;
+  color: var(--ink);
+}
 .field input,
 .field select {
   width: 100%;
@@ -296,8 +317,18 @@ dialog {
     border-bottom: 0;
   }
 }
+/* Without both overscroll rules, scrolling inside the dialog or over the backdrop scrolls the page. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
 dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: rgb(0 0 0 / 0.55);
+}
+/* A modal is its own window, so its title is an h1, sized like a section heading. */
+dialog h1 {
+  font-size: var(--t-xl);
 }
 .dialog-actions {
   display: flex;

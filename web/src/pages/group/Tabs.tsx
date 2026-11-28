@@ -155,7 +155,7 @@ export function BalancesTab() {
         {(data) => (
           <>
             <Section title="Everyone’s balance" tour="balances">
-              <ul className="list">
+              <ul className="list" role="list">
                 {data.balances.filter(isShown).map((b) => (
                   <li key={b.userId}>
                     <span className="list-title">{nameOf(b.userId)}</span>
@@ -175,7 +175,7 @@ export function BalancesTab() {
                   <p>Nobody owes anything right now.</p>
                 </EmptyState>
               ) : (
-                <ul className="list">
+                <ul className="list" role="list">
                   {data.payments.map((p) => {
                     const waiting = pendingFor(p, data.pending);
                     return (
@@ -231,7 +231,7 @@ export function BalancesTab() {
               </EmptyState>
             ) : (
               <>
-                <ul className="list">
+                <ul className="list" role="list">
                   {page.items.map((s) => (
                     <li key={s.id} className={s.status === 'rejected' ? 'is-void' : undefined}>
                       <div className="list-main">
@@ -301,7 +301,7 @@ export function ExpensesTab() {
           </EmptyState>
         ) : (
           <div className="stack">
-            <ul className="list">
+            <ul className="list" role="list">
               {page.items.map((e) => {
                 const myShare = e.shares.find((s) => s.userId === me.id)?.shareCentavos ?? 0;
                 return (
@@ -352,7 +352,7 @@ export function ActivityTab() {
     <RemoteView state={activity.state} onRetry={activity.reload}>
       {(page) => (
         <div className="stack">
-          <ul className="list">
+          <ul className="list" role="list">
             {page.items.map((a) => (
               <li key={a.id}>
                 <p className="list-main">
@@ -380,7 +380,7 @@ function Totals({
 }) {
   const largest = Math.max(...rows.map((r) => r.totalCentavos), 1);
   return (
-    <ul className="list">
+    <ul className="list" role="list">
       {rows.map((row) => (
         <li key={row.label}>
           <span className="list-title">{row.label}</span>

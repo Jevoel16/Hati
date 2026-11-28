@@ -97,7 +97,7 @@ function PaymentQrSection() {
           methods.length === 0 ? (
             <p>No payment QRs yet. Add one so others can pay you their share.</p>
           ) : (
-            <ul className="list">
+            <ul className="list" role="list">
               {methods.map((method) => (
                 <li key={method.id}>
                   <span className="list-main">

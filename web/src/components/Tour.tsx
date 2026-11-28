@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useReducer,
-  useRef,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useReducer, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.ts';
 import { tourReducer, type Tour, type TourEvent } from '../lib/machines.ts';
@@ -81,10 +73,10 @@ export function TourProvider({ user, children }: { user: User; children: ReactNo
 }
 
 // Not a modal: the page stays readable and usable behind it, for screen readers too.
+// An unlabelled section, so it does not add a landmark.
 function TourPanel({ step, send }: { step: number; send: (event: TourEvent) => void }) {
   const { title, body, target } = STEPS[step]!;
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const titleId = useId();
   const { pathname } = useLocation();
   const isLast = step === STEPS.length - 1;
 
@@ -108,11 +100,11 @@ function TourPanel({ step, send }: { step: number; send: (event: TourEvent) => v
   });
 
   return (
-    <section className="tour" aria-labelledby={titleId}>
+    <section className="tour">
       <p className="tour-count" aria-live="polite">
         Step {step + 1} of {STEPS.length}
       </p>
-      <h2 id={titleId} ref={headingRef} tabIndex={-1}>
+      <h2 ref={headingRef} tabIndex={-1}>
         {title}
       </h2>
       <p>{body}</p>

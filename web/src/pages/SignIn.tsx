@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { TextField } from '../components/Field.tsx';
+import { PasswordField, TextField } from '../components/Field.tsx';
 import { FormError, RemoteView, Skeleton, SubmitButton } from '../components/States.tsx';
 import { GitHubIcon, GoogleIcon } from '../components/ProviderIcons.tsx';
 import { ThemeToggle } from '../components/ThemeToggle.tsx';
@@ -76,14 +76,14 @@ export default function SignIn() {
               <TextField
                 label="Email"
                 type="email"
-                autoComplete="email"
+                autoComplete="username"
+                spellCheck={false}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <TextField
+              <PasswordField
                 label="Password"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={password}

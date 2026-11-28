@@ -206,6 +206,13 @@ a {
   background: var(--accent-soft);
   color: var(--accent);
 }
+/* High contrast mode drops the background, so the pressed theme needs an outline. */
+@media (forced-colors: active) {
+  .theme-picker button[aria-pressed='true'] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}
 .theme-picker svg {
   width: 1.125rem;
   height: 1.125rem;

@@ -36,7 +36,7 @@ export function Dialog({
       }}
     >
       <div className="stack">
-        <h2 id={titleId}>{title}</h2>
+        <h1 id={titleId}>{title}</h1>
         {children}
       </div>
     </dialog>

@@ -443,6 +443,19 @@ figcaption {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
+/* High contrast mode repaints borders and drops backgrounds and shadows: keep the picked
+   option outlined and the arrows and bars drawn. */
+@media (forced-colors: active) {
+  .specimen-choices .is-picked {
+    outline: 2px solid CanvasText;
+  }
+  /* Arrows and bars are drawn in the accent; CanvasText keeps them visible. */
+  .flow-arrow,
+  .bar {
+    forced-color-adjust: none;
+    --accent: CanvasText;
+  }
+}
 .specimen-choices .is-picked > span + span {
   color: var(--accent);
   font-weight: 400;

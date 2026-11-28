@@ -12,12 +12,17 @@ import { useGroup } from './GroupPage.tsx';
 function InviteSection() {
   const { group, refresh } = useGroup();
   const [submission, run] = useSubmission();
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const link = `${location.origin}/join/${group.inviteCode}`;
 
-  const copy = async () => {
-    await navigator.clipboard.writeText(link);
-    setCopied(true);
+  // The browser can refuse clipboard access, so a failure gets a message instead of silence.
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopy('copied');
+    } catch {
+      setCopy('failed');
+    }
   };
   const regenerate = () => {
     if (!window.confirm('Make a new invite code? The current link will stop working.')) return;
@@ -34,7 +39,7 @@ function InviteSection() {
         {link}
       </p>
       <div className="row">
-        <button type="button" className="button button--quiet" onClick={() => void copy()}>
+        <button type="button" className="button button--quiet" onClick={() => void copyLink()}>
           Copy link
         </button>
         {group.role === 'admin' && (
@@ -54,7 +59,10 @@ function InviteSection() {
         fileName={`hati-invite-${group.inviteCode}`}
         shareText={`Join ${group.name} on Hati: ${link}`}
       />
-      <p role="status">{copied && 'Link copied.'}</p>
+      <p role="status">
+        {copy === 'copied' && 'Link copied.'}
+        {copy === 'failed' && 'Couldn’t copy. Select the link above and copy it yourself.'}
+      </p>
       <FormError state={submission} />
     </section>
   );
@@ -209,7 +217,7 @@ export function MembersTab() {
         <h2>
           {active.length} {active.length === 1 ? 'member' : 'members'}
         </h2>
-        <ul className="list">
+        <ul className="list" role="list">
           {active.map((member) => (
             <MemberRow key={member.userId} member={member} />
           ))}
