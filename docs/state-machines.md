@@ -118,7 +118,7 @@ A second `submit` while `submitting` is ignored, so a double click cannot save t
 | `showing`              | `skip`            | `skipped`              |
 | `done`, `skipped`      | `replay`          | `showing` (step 0)     |
 
-`start` fires once, for an active account that has not seen the tour. Escape sends `skip`, unless a dialog is open. Leaving `showing` for `done` or `skipped` saves the outcome with `POST /auth/onboarded` and moves focus to the page. The demo account saves nothing, so every visitor gets the tour.
+`start` fires once, for an active account that has not seen the tour. Escape sends `skip`, unless a dialog is open. Leaving `showing` for `done` or `skipped` saves the outcome with `POST /auth/onboarded` and moves focus to the page.
 
 ## Page shell (client)
 

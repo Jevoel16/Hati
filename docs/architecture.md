@@ -35,14 +35,14 @@ flowchart LR
   spa -->|sign-in redirect| oauth
 ```
 
-| Piece        | Where                                 | Notes                                                                                    |
-| ------------ | ------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Static site  | `web/` built into `public/`           | Four HTML entries, hashed assets cached for a year (`vercel.json`)                       |
-| API + socket | `api/server.ts` → `server/src/app.ts` | One function, `maxDuration` 300 s, so a socket lives at most 5 minutes                   |
-| Database     | TiDB Cloud Serverless                 | Migrations and the demo seed run on every deploy (`npm run vercel-build`)                |
-| Daily job    | `/api/cron/daily`                     | Resets the demo, prunes expired sessions, old rate-limit rows and day-old `group_events` |
-| Sign-in      | Google and GitHub                     | Hand-written OAuth code flow with state and PKCE (`server/src/services/oauth.ts`)        |
-| Analytics    | `@vercel/analytics`                   | Same-origin script; ids and invite codes stripped in `web/src/lib/analytics.ts`          |
+| Piece        | Where                                 | Notes                                                                             |
+| ------------ | ------------------------------------- | --------------------------------------------------------------------------------- |
+| Static site  | `web/` built into `public/`           | Four HTML entries, hashed assets cached for a year (`vercel.json`)                |
+| API + socket | `api/server.ts` → `server/src/app.ts` | One function, `maxDuration` 300 s, so a socket lives at most 5 minutes            |
+| Database     | TiDB Cloud Serverless                 | Migrations run on every deploy (`npm run vercel-build`)                           |
+| Daily job    | `/api/cron/daily`                     | Prunes expired sessions, old rate-limit rows and day-old `group_events`           |
+| Sign-in      | Google and GitHub                     | Hand-written OAuth code flow with state and PKCE (`server/src/services/oauth.ts`) |
+| Analytics    | `@vercel/analytics`                   | Same-origin script; ids and invite codes stripped in `web/src/lib/analytics.ts`   |
 
 ## Request path
 
@@ -74,7 +74,7 @@ Dependencies point one way: routes → services → data layer, with pure logic 
 | Folder / file            | Job                                                                                                   |
 | ------------------------ | ----------------------------------------------------------------------------------------------------- |
 | `server/src/routes/`     | Parse the request with Zod (`schemas.ts`), call one service, send JSON. No business rules.            |
-| `server/src/services/`   | The use cases: auth, OAuth, groups, ledger (expenses and payments), payment QRs, demo, live hub.      |
+| `server/src/services/`   | The use cases: auth, OAuth, groups, ledger (expenses and payments), payment QRs, live hub.            |
 | `server/src/data/`       | SQL for one table family each (`users`, `sessions`, `groups`, `ledger`, `activity`, `rateLimits`).    |
 | `server/src/domain/`     | Pure functions: `money`, `split`, `balances` (settle-up plan), `qrph` (QR Ph parse/build), `machines` |
 | `server/src/middleware/` | Session loading, `requireActive`, same-origin check, rate limit, central error handler.               |
@@ -152,7 +152,6 @@ erDiagram
     varchar email UK
     varchar username UK
     enum status "password_pending, username_pending, active"
-    bool is_demo
   }
   groups {
     char36 id PK

@@ -9,7 +9,6 @@ export type Group = {
   name: string;
   inviteCode: string;
   currency: Currency;
-  createdByDemo: boolean;
 };
 export type Membership = { role: Role; status: MemberStatus };
 export type Member = {
@@ -31,13 +30,8 @@ export type GroupListItem = {
 
 // GROUPS is a reserved word in TiDB, so the table name is always quoted.
 const GROUPS = '`groups`';
-const GROUP_SELECT = `SELECT g.id, g.name, g.invite_code AS inviteCode, g.currency,
-  u.is_demo AS createdByDemo
-  FROM ${GROUPS} g JOIN users u ON u.id = g.created_by`;
-
-type GroupRow = Omit<Group, 'createdByDemo'> & { createdByDemo: number };
-const toGroup = (row?: GroupRow): Group | undefined =>
-  row && { ...row, createdByDemo: Boolean(row.createdByDemo) };
+const GROUP_SELECT = `SELECT g.id, g.name, g.invite_code AS inviteCode, g.currency
+  FROM ${GROUPS} g`;
 
 export async function insert(
   q: Queryable,
@@ -53,11 +47,11 @@ export async function insert(
 }
 
 export async function findById(q: Queryable, id: string): Promise<Group | undefined> {
-  return toGroup((await q.query<GroupRow>(`${GROUP_SELECT} WHERE g.id = ?`, [id]))[0]);
+  return (await q.query<Group>(`${GROUP_SELECT} WHERE g.id = ?`, [id]))[0];
 }
 
 export async function findByInviteCode(q: Queryable, code: string): Promise<Group | undefined> {
-  return toGroup((await q.query<GroupRow>(`${GROUP_SELECT} WHERE g.invite_code = ?`, [code]))[0]);
+  return (await q.query<Group>(`${GROUP_SELECT} WHERE g.invite_code = ?`, [code]))[0];
 }
 
 export async function listForUser(q: Queryable, userId: string): Promise<GroupListItem[]> {
@@ -98,10 +92,6 @@ export async function setInviteCode(q: Queryable, id: string, code: string): Pro
 
 export async function remove(q: Queryable, id: string): Promise<void> {
   await q.query(`DELETE FROM ${GROUPS} WHERE id = ?`, [id]);
-}
-
-export async function removeCreatedBy(q: Queryable, userId: string): Promise<void> {
-  await q.query(`DELETE FROM ${GROUPS} WHERE created_by = ?`, [userId]);
 }
 
 export async function findMembership(

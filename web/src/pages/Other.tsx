@@ -65,7 +65,6 @@ const METHOD_NAMES = ['GCash', 'Maya', 'Landbank', 'BDO', 'BPI', 'UnionBank', 'G
 const MAX_METHODS = 5;
 
 function PaymentQrSection() {
-  const user = useUser();
   const [saved, reload] = useRemote<{ methods: PaymentMethod[] }>('/auth/payment-qrs');
   const [submission, run] = useSubmission();
   const [label, setLabel] = useState('');
@@ -105,25 +104,21 @@ function PaymentQrSection() {
                     <span className="list-title">{method.label}</span>{' '}
                     <span className="muted">pays {method.payeeName}</span>
                   </span>
-                  {!user.isDemo && (
-                    <button
-                      type="button"
-                      className="button button--link"
-                      disabled={busy}
-                      onClick={() => remove(method)}
-                    >
-                      Remove
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="button button--link"
+                    disabled={busy}
+                    onClick={() => remove(method)}
+                  >
+                    Remove
+                  </button>
                 </li>
               ))}
             </ul>
           )
         }
       </RemoteView>
-      {user.isDemo ? (
-        <p className="muted">The demo account keeps its sample QRs, which pay no real account.</p>
-      ) : count >= MAX_METHODS ? (
+      {count >= MAX_METHODS ? (
         <p className="muted">That’s the most you can save. Remove one to add another.</p>
       ) : (
         <form
@@ -188,20 +183,16 @@ export function Account() {
       </section>
       <section className="stack" aria-labelledby="password-heading">
         <h2 id="password-heading">Change password</h2>
-        {user.isDemo ? (
-          <p className="muted">The demo account keeps its password so everyone can use it.</p>
-        ) : (
-          <>
-            <PasswordForm
-              askCurrent={!viaOAuth}
-              submitLabel="Change password"
-              onDone={() => setSaved(true)}
-            />
-            <p role="status">
-              {saved && 'Password changed. Your other devices have been signed out.'}
-            </p>
-          </>
-        )}
+        <>
+          <PasswordForm
+            askCurrent={!viaOAuth}
+            submitLabel="Change password"
+            onDone={() => setSaved(true)}
+          />
+          <p role="status">
+            {saved && 'Password changed. Your other devices have been signed out.'}
+          </p>
+        </>
       </section>
       <PaymentQrSection />
       <section className="stack stack--sm" aria-labelledby="tour-heading">

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { encode, parseQrPh, tlv } from './domain/qrph.js';
 import { migrate } from './migrate.js';
-import { DEMO_ACCOUNT, resetDemo } from './services/demo.js';
 import { skip, startTestApp, type Client } from './testing.js';
 
 type Person = { client: Client; id: string };
@@ -112,22 +111,6 @@ describe('payment QRs', { skip }, () => {
     for (const m of methods) await ana.client.request('DELETE', `/api/auth/payment-qrs/${m.id}`);
     assert.equal((await ben.client.get(qrPath(ben.id, ana.id))).status, 404);
     assert.equal((await ben.client.get(qrPath('nope', ana.id))).status, 400);
-  });
-
-  it('keeps the demo account’s sample QRs fixed', async () => {
-    await resetDemo(app.ctx);
-    const demo = app.client();
-    await demo.post('/api/auth/sign-in', DEMO_ACCOUNT);
-    const { methods } = (await demo.get('/api/auth/payment-qrs')).body;
-    assert.deepEqual(
-      methods.map((m: { label: string }) => m.label),
-      ['GCash', 'Landbank'],
-    );
-    assert.match(methods[0].payeeName, /^HATI DEMO/);
-    const add = await demo.post('/api/auth/payment-qrs', { label: 'Maya', payload: qrFor('ME') });
-    assert.equal(add.status, 403);
-    const remove = await demo.request('DELETE', `/api/auth/payment-qrs/${methods[0].id}`);
-    assert.equal(remove.status, 403);
   });
 
   it('migration 004 turns an old single QR into the first method', async () => {

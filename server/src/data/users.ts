@@ -8,22 +8,20 @@ export type User = {
   username: string | null;
   email: string;
   status: AccountStatus;
-  isDemo: boolean;
   // Finished or skipped the guided tour (users.onboarded_at is set).
   onboarded: boolean;
 };
 export type UserWithHash = User & { passwordHash: string | null };
 export type ProviderColumn = 'google_sub' | 'github_id';
 
-type UserRow = Omit<UserWithHash, 'isDemo' | 'onboarded'> & { isDemo: number; onboarded: number };
+type UserRow = Omit<UserWithHash, 'onboarded'> & { onboarded: number };
 
-const COLUMNS = `id, name, username, email, status, is_demo AS isDemo,
+const COLUMNS = `id, name, username, email, status,
   onboarded_at IS NOT NULL AS onboarded, password_hash AS passwordHash`;
 
 // TiDB returns BOOLEAN as 0 or 1.
 const toUser = (row: UserRow): UserWithHash => ({
   ...row,
-  isDemo: Boolean(row.isDemo),
   onboarded: Boolean(row.onboarded),
 });
 
@@ -45,14 +43,13 @@ export async function create(
     email: string;
     column?: ProviderColumn;
     providerId?: string;
-    isDemo?: boolean;
   },
 ): Promise<string> {
   const id = randomUUID();
   await q.query(
-    `INSERT INTO users (id, name, email, is_demo, email_verified_at, created_at)
-     VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`,
-    [id, input.name, input.email, input.isDemo ?? false],
+    `INSERT INTO users (id, name, email, email_verified_at, created_at)
+     VALUES (?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`,
+    [id, input.name, input.email],
   );
   if (input.column && input.providerId) await linkProvider(q, id, input.column, input.providerId);
   return id;

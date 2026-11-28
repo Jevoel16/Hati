@@ -7,14 +7,12 @@ export type User = {
   username: string | null;
   email: string;
   status: 'password_pending' | 'username_pending' | 'active';
-  isDemo: boolean;
   onboarded: boolean;
 };
 export type Session = { user: User; authMethod: 'oauth' | 'password' };
 export type Providers = {
   google: boolean;
   github: boolean;
-  demo: { email: string; password: string };
 };
 
 export type Role = 'admin' | 'member';

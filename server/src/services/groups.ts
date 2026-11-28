@@ -100,15 +100,14 @@ export async function getBalances(ctx: Ctx, user: User, groupId: string) {
   return { balances, payments: simplifyDebts(balances), pending };
 }
 
-// The demo account and its groups are kept apart from real users, because the demo is reset daily.
-async function findJoinableGroup(ctx: Ctx, user: User, code: string) {
+async function findJoinableGroup(ctx: Ctx, code: string) {
   const group = await groups.findByInviteCode(ctx.db, code);
-  if (!group || group.createdByDemo !== user.isDemo) throw notFound('Invite');
+  if (!group) throw notFound('Invite');
   return group;
 }
 
 export async function previewInvite(ctx: Ctx, user: User, code: string) {
-  const group = await findJoinableGroup(ctx, user, code);
+  const group = await findJoinableGroup(ctx, code);
   const members = await groups.listMembers(ctx.db, group.id);
   return {
     groupId: group.id,
@@ -119,7 +118,7 @@ export async function previewInvite(ctx: Ctx, user: User, code: string) {
 }
 
 export async function joinGroup(ctx: Ctx, user: User, code: string): Promise<string> {
-  const group = await findJoinableGroup(ctx, user, code);
+  const group = await findJoinableGroup(ctx, code);
   await ctx.db.transaction(async (tx) => {
     const membership = await groups.findMembership(tx, group.id, user.id);
     if (membership?.status === 'active') return;

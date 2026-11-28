@@ -33,7 +33,7 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 { "status": "ok" }
 ```
 
-`GET /cron/daily` with `Authorization: Bearer <CRON_SECRET>` resets the demo and prunes expired rows.
+`GET /cron/daily` with `Authorization: Bearer <CRON_SECRET>` prunes expired sessions, old rate-limit rows and day-old live events.
 
 ```json
 { "status": "ok" }
@@ -46,8 +46,7 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 ```json
 {
   "google": true,
-  "github": true,
-  "demo": { "email": "demo@hati.example", "password": "hati-demo-2026" }
+  "github": true
 }
 ```
 
@@ -63,7 +62,6 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
     "username": "ana",
     "email": "ana@example.com",
     "status": "active",
-    "isDemo": false,
     "onboarded": true
   },
   "authMethod": "oauth"
@@ -88,7 +86,7 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 { "password": "a-new-long-password", "currentPassword": "correct-horse-battery" }
 ```
 
-`POST /auth/onboarded` → `204`. Records that the signed-in user finished or skipped the guided tour, so `onboarded` above becomes `true`. Safe to repeat (the first time is kept); does nothing for the demo account; `403 setup_required` until the account is set up. No body.
+`POST /auth/onboarded` → `204`. Records that the signed-in user finished or skipped the guided tour, so `onboarded` above becomes `true`. Safe to repeat (the first time is kept); `403 setup_required` until the account is set up. No body.
 
 `POST /auth/sign-out` → `204`
 
@@ -98,13 +96,13 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 { "methods": [{ "id": "5c1e…", "label": "GCash", "payeeName": "ANA REYES" }] }
 ```
 
-`POST /auth/payment-qrs` saves one QR Ph (GCash, Maya or a bank's InstaPay QR, at most 512 characters), decoded in the browser, under a name of 1 to 40 characters. Returns `201` with the new method as above. `400` with `fields.payload` when it is not a valid QR Ph in pesos, `fields.label` when you already use that name, or a plain `400` past 5 QRs; `403` for the demo account.
+`POST /auth/payment-qrs` saves one QR Ph (GCash, Maya or a bank's InstaPay QR, at most 512 characters), decoded in the browser, under a name of 1 to 40 characters. Returns `201` with the new method as above. `400` with `fields.payload` when it is not a valid QR Ph in pesos, `fields.label` when you already use that name, or a plain `400` past 5 QRs.
 
 ```json
 { "label": "GCash", "payload": "00020101021127…5303608…5802PH5909ANA REYES…6304A1B2" }
 ```
 
-`DELETE /auth/payment-qrs/:id` → `204`. `404` when it is not one of yours, `403` for the demo account.
+`DELETE /auth/payment-qrs/:id` → `204`. `404` when it is not one of yours.
 
 ## Groups
 

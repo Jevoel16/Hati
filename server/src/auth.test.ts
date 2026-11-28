@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { migrate } from './migrate.js';
-import { DEMO_ACCOUNT } from './services/demo.js';
 import { skip, startTestApp } from './testing.js';
 
 const PASSWORD = 'correct-horse-battery';
@@ -175,7 +174,7 @@ describe('auth', { skip }, () => {
     assert.equal(missing.body.error.code, 'not_found');
   });
 
-  it('the daily cron needs its secret and resets the demo account', async () => {
+  it('the daily cron needs its secret', async () => {
     const denied = await fetch(`${app.baseUrl}/api/cron/daily`);
     assert.equal(denied.status, 401);
 
@@ -183,18 +182,6 @@ describe('auth', { skip }, () => {
       headers: { authorization: 'Bearer cron-secret-0123456789' },
     });
     assert.equal(ran.status, 200);
-
-    const demo = app.client();
-    assert.equal((await demo.post('/api/auth/sign-in', DEMO_ACCOUNT)).status, 204);
-    const { groups } = (await demo.get('/api/groups')).body;
-    assert.equal(groups.length, 1);
-    assert.equal(groups[0].memberCount, 4);
-
-    const change = await demo.post('/api/auth/password', {
-      password: 'a-brand-new-password',
-      currentPassword: DEMO_ACCOUNT.password,
-    });
-    assert.equal(change.status, 403);
   });
 
   it('remembers that the guided tour was seen, once', async () => {
@@ -205,12 +192,7 @@ describe('auth', { skip }, () => {
     assert.equal((await client.get('/api/auth/me')).body.user.onboarded, true);
   });
 
-  it('keeps the tour for every demo visitor and for accounts still in setup', async () => {
-    const demo = app.client();
-    await demo.post('/api/auth/sign-in', DEMO_ACCOUNT);
-    assert.equal((await demo.post('/api/auth/onboarded')).status, 204);
-    assert.equal((await demo.get('/api/auth/me')).body.user.onboarded, false);
-
+  it('keeps the tour for accounts still in setup', async () => {
     const pending = app.client();
     await app.oauthSignIn(pending, 'tour-pending@example.com');
     assert.equal((await pending.post('/api/auth/onboarded')).status, 403);

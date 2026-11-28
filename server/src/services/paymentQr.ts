@@ -3,12 +3,11 @@ import * as users from '../data/users.js';
 import type { User } from '../data/users.js';
 import { simplifyDebts } from '../domain/balances.js';
 import { parseQrPh, withAmount } from '../domain/qrph.js';
-import { badRequest, forbidden, notFound, setupRequired } from '../errors.js';
+import { badRequest, notFound, setupRequired } from '../errors.js';
 import { groupBalances, requireGroup, requireMember } from './groups.js';
 
 const NOT_QR_PH =
   'That is not a QR Ph payment code. Use the QR from GCash, Maya or your bank’s InstaPay.';
-const DEMO_FIXED = 'The demo account keeps its sample payment QRs.';
 export const MAX_PAYMENT_QRS = 5;
 
 function requireOwnAccount(user: User) {
@@ -32,7 +31,6 @@ export async function listOwnQrs(ctx: Ctx, user: User) {
 // Stores the text only; the image was decoded in the browser and never uploaded.
 export async function addOwnQr(ctx: Ctx, user: User, input: { label: string; payload: string }) {
   requireOwnAccount(user);
-  if (user.isDemo) throw forbidden(DEMO_FIXED);
   const parsed = parseQrPh(input.payload);
   if (!parsed) throw badRequest(NOT_QR_PH, { payload: NOT_QR_PH });
   const existing = await users.listPaymentQrs(ctx.db, user.id);
@@ -50,7 +48,6 @@ export async function addOwnQr(ctx: Ctx, user: User, input: { label: string; pay
 
 export async function removeOwnQr(ctx: Ctx, user: User, id: string) {
   requireOwnAccount(user);
-  if (user.isDemo) throw forbidden(DEMO_FIXED);
   const owned = await users.listPaymentQrs(ctx.db, user.id);
   if (!owned.some((qr) => qr.id === id)) throw notFound('Payment QR');
   await users.removePaymentQr(ctx.db, user.id, id);

@@ -26,14 +26,14 @@ Google scopes: `openid`, `email`, `profile`. GitHub needs no extra setup; the ap
 1. Push the repository to GitHub and import it in Vercel. `vercel.json` already sets the build command, output folder, rewrites, headers and the daily cron.
 2. In Project Settings → Environment Variables, add for Production: `APP_URL` (the final `https://` address, no trailing slash), `DATABASE_URL`, `JWT_SECRET` (32+ random characters), `CRON_SECRET` (16+ random characters), and the four OAuth variables. Set `NODE_ENV=production`.
 3. Check that Fluid compute is on (Settings → Functions). It is the default for new projects and is required for WebSockets.
-4. Deploy. The build runs the migrations and resets the demo account before building the site, so the first deploy creates the schema.
+4. Deploy. The build runs the migrations before building the site, so the first deploy creates the schema.
 
 Every push to `main` deploys through Vercel's Git integration; GitHub Actions only runs the checks.
 
 ## 4. After the first deploy
 
 - `https://<host>/api/health` returns `{ "status": "ok" }`.
-- "Open the demo" on the sign-in page works.
+- Signing in with an email and password works.
 - Google and GitHub sign-in complete and ask for a password the first time.
 - Open one group on two devices; adding an expense on one updates the other within about a second.
 

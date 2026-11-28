@@ -32,7 +32,7 @@ section {
   gap: var(--s4);
 }
 
-/* The sample is the real balances layout with the demo group's numbers. */
+/* The sample is the real balances layout with a sample group's numbers. */
 .sample {
   margin: 0;
   display: grid;

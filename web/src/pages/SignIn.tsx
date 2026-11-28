@@ -94,21 +94,6 @@ export default function SignIn() {
                 Sign in
               </SubmitButton>
             </form>
-
-            <div className="panel stack stack--sm">
-              <h2>Just looking?</h2>
-              <p>
-                The demo account has a sample boarding house with four people. It resets every day.
-              </p>
-              <button
-                type="button"
-                className="button button--quiet"
-                disabled={submission.status === 'submitting'}
-                onClick={() => void signIn(available.demo)}
-              >
-                Open the demo
-              </button>
-            </div>
           </div>
         )}
       </RemoteView>

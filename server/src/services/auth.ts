@@ -6,14 +6,7 @@ import * as sessions from '../data/sessions.js';
 import type { SessionWithUser } from '../data/sessions.js';
 import * as users from '../data/users.js';
 import { transitionAccount } from '../domain/machines.js';
-import {
-  AppError,
-  badRequest,
-  conflict,
-  forbidden,
-  setupRequired,
-  unauthorized,
-} from '../errors.js';
+import { AppError, badRequest, conflict, setupRequired, unauthorized } from '../errors.js';
 import type { Profile } from './oauth.js';
 
 export const TOKEN_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
@@ -147,10 +140,9 @@ export async function completeSetup(
   }
 }
 
-// The demo login is shared, so it never stores this and every visitor gets the tour.
+// Records that the user finished or skipped the guided tour.
 export async function markOnboarded(ctx: Ctx, user: users.User): Promise<void> {
   if (user.status !== 'active') throw setupRequired();
-  if (user.isDemo) return;
   await users.markOnboarded(ctx.db, user.id);
 }
 
@@ -162,7 +154,6 @@ export async function setPassword(
 ): Promise<string> {
   const user = await users.findById(ctx.db, auth.user.id);
   if (!user) throw unauthorized();
-  if (user.isDemo) throw forbidden('The demo account password cannot be changed.');
   if (user.status !== 'active') throw setupRequired();
   checkPasswordBytes(input.password);
 

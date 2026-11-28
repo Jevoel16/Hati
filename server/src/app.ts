@@ -13,7 +13,6 @@ import { loadSession, requireActive } from './middleware/session.js';
 import { authRoutes } from './routes/auth.js';
 import { groupRoutes } from './routes/groups.js';
 import { attachLive } from './routes/live.js';
-import { resetDemo } from './services/demo.js';
 
 function isCronRequest(ctx: Ctx, header: string | undefined): boolean {
   const expected = Buffer.from(`Bearer ${ctx.config.cronSecret ?? ''}`);
@@ -49,10 +48,9 @@ export function createApp(ctx: Ctx): Express {
     res.json({ status: 'ok' });
   });
 
-  // Called once a day by Vercel Cron: resets the demo and prunes expired rows.
+  // Called once a day by Vercel Cron: prunes expired rows.
   app.get('/api/cron/daily', async (req, res) => {
     if (!isCronRequest(ctx, req.headers.authorization)) throw unauthorized();
-    await resetDemo(ctx);
     await sessions.removeExpired(ctx.db);
     await rateLimits.removeOld(ctx.db);
     await activity.removeOldEvents(ctx.db);

@@ -7,7 +7,6 @@ import { currentAuth, SESSION_COOKIE, sessionCookieOptions } from '../middleware
 import { notFound } from '../errors.js';
 import * as auth from '../services/auth.js';
 import * as paymentQr from '../services/paymentQr.js';
-import { DEMO_ACCOUNT } from '../services/demo.js';
 import { authorizationUrl, createPkce, fetchProfile, isProvider } from '../services/oauth.js';
 import * as schemas from './schemas.js';
 
@@ -37,7 +36,6 @@ export function authRoutes(ctx: Ctx): Router {
     res.json({
       google: Boolean(config.google),
       github: Boolean(config.github),
-      demo: DEMO_ACCOUNT,
     });
   });
 
