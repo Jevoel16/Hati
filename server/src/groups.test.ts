@@ -145,20 +145,74 @@ describe('groups, expenses and live updates', { skip }, () => {
     assert.deepEqual([await netOf(ana), await netOf(ben), await netOf(cara)], [-200, 1100, -900]);
   });
 
-  it('records a payment, and only for the people involved', async () => {
+  it('a payer’s transfer counts only once the receiver confirms it', async () => {
     const payment = {
       fromUser: ana.id,
       toUser: ben.id,
       amountCentavos: 200,
       settledOn: '2026-11-02',
+      referenceNo: '1234 567 890123',
     };
-    assert.equal((await cara.client.post(group('/settlements'), payment)).status, 403);
-    assert.equal((await ana.client.post(group('/settlements'), payment)).status, 201);
+    const settlements = group('/settlements');
+    assert.equal((await cara.client.post(settlements, payment)).status, 403);
+
+    // Cash has no reference number, so the payer can't record it on their own.
+    const noReference = await ana.client.post(settlements, { ...payment, referenceNo: null });
+    assert.equal(noReference.status, 400);
+    assert.ok(noReference.body.error.fields.referenceNo);
+
+    const created = await ana.client.post(settlements, payment);
+    assert.equal(created.status, 201);
+    assert.equal(created.body.status, 'pending');
+    assert.equal(await netOf(ana), -200);
+    const { pending } = (await ana.client.get(group('/balances'))).body;
+    assert.deepEqual(pending, [
+      { id: created.body.id, fromUser: ana.id, toUser: ben.id, amountCentavos: 200 },
+    ]);
+
+    const reused = await ana.client.post(settlements, { ...payment, referenceNo: '1234567890123' });
+    assert.equal(reused.status, 400);
+
+    const review = (person: Person, event: string) =>
+      person.client.post(group(`/settlements/${created.body.id}/${event}`));
+    assert.equal((await review(ana, 'confirm')).status, 403);
+    assert.equal((await review(cara, 'confirm')).status, 403);
+    assert.equal((await review(ben, 'confirm')).status, 204);
     assert.equal(await netOf(ana), 0);
     assert.equal(await netOf(ben), 900);
+    assert.equal((await review(ben, 'reject')).status, 409);
 
-    const toSelf = await ana.client.post(group('/settlements'), { ...payment, toUser: ana.id });
+    const toSelf = await ana.client.post(settlements, { ...payment, toUser: ana.id });
     assert.equal(toSelf.status, 400);
+  });
+
+  it('a rejected payment never counts', async () => {
+    const created = await cara.client.post(group('/settlements'), {
+      fromUser: cara.id,
+      toUser: ben.id,
+      amountCentavos: 100,
+      settledOn: '2026-11-02',
+      referenceNo: 'MAYA00112233',
+    });
+    assert.equal(created.body.status, 'pending');
+    const rejected = await ben.client.post(group(`/settlements/${created.body.id}/reject`));
+    assert.equal(rejected.status, 204);
+    assert.equal(await netOf(cara), -900);
+    const { items } = (await ben.client.get(group('/settlements'))).body;
+    assert.equal(items.find((s: { id: string }) => s.id === created.body.id).status, 'rejected');
+  });
+
+  it('the receiver marks cash as paid straight away', async () => {
+    const created = await ben.client.post(group('/settlements'), {
+      fromUser: cara.id,
+      toUser: ben.id,
+      amountCentavos: 100,
+      settledOn: '2026-11-03',
+      referenceNo: null,
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.status, 'confirmed');
+    assert.equal(await netOf(cara), -800);
   });
 
   it('paginates lists and caps the page size', async () => {

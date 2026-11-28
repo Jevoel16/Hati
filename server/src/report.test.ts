@@ -43,7 +43,7 @@ describe('monthly CSV report', { skip }, () => {
     await expense('Rice, eggs', '2026-11-03', 125_050);
     await expense('=HYPERLINK("http://evil.example")', '2026-11-04', 1000);
     await expense('October rent', '2026-10-31', 500_000);
-    await ben.client.post(`/api/groups/${groupId}/settlements`, {
+    await ana.client.post(`/api/groups/${groupId}/settlements`, {
       fromUser: ben.id,
       toUser: ana.id,
       amountCentavos: 62_525,

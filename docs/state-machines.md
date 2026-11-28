@@ -28,6 +28,21 @@ A new Google or GitHub account starts in `password_pending` and finishes setup w
 
 Guards checked before `leave` and `remove`: the balance is zero, and the group keeps at least one admin.
 
+## Payment
+
+- **Owner:** `server/src/domain/machines.ts` (`initialPaymentStatus`, `transitionPayment`), used by `server/src/services/ledger.ts`
+- **Stored as:** `settlements.status` (`ENUM`); only `confirmed` rows count toward balances, plans and reports
+- **Rendered by:** `PaymentStatus` in `web/src/pages/group/Tabs.tsx`, an exhaustive `switch`
+
+| State     | Event                  | Next state  | Who                                       |
+| --------- | ---------------------- | ----------- | ----------------------------------------- |
+| (new)     | `recorded_by_payer`    | `pending`   | payer (reference number required), admin  |
+| (new)     | `recorded_by_receiver` | `confirmed` | receiver (cash or transfer), admin        |
+| `pending` | `confirm`              | `confirmed` | receiver; an admin once the receiver left |
+| `pending` | `reject`               | `rejected`  | same as `confirm`                         |
+
+`confirmed` and `rejected` are final; reviewing either again answers `409`. Cash has no reference number, so a payer can't record it.
+
 ## Remote data (client)
 
 - **Owner:** `web/src/lib/machines.ts` (`remoteReducer`), used by `useRemote` and `usePagedList`

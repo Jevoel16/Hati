@@ -32,7 +32,7 @@ const STEPS = [
   },
   {
     title: 'Settle up',
-    body: 'Fewest payments lists the transfers that clear the group. Pay, then press Mark as paid. In peso groups, Show QR fills in the exact amount.',
+    body: 'Fewest payments lists the transfers that clear the group. Pay, then Mark as paid with the reference number, and the payee confirms it. In peso groups, Show QR fills in the exact amount.',
     target: 'settle-up',
   },
 ] as const;

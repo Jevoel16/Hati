@@ -144,10 +144,11 @@ export async function resetDemo(ctx: Ctx): Promise<void> {
     paidBy: bea.id,
     split: equal,
   });
-  await createSettlement(ctx, carlo, groupId, {
+  await createSettlement(ctx, demo, groupId, {
     fromUser: carlo.id,
     toUser: demo.id,
     amountCentavos: 200_000,
     settledOn: daysAgo(1),
+    referenceNo: null,
   });
 }

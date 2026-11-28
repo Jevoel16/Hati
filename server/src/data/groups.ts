@@ -72,9 +72,9 @@ export async function listForUser(q: Queryable, userId: string): Promise<GroupLi
                       JOIN expenses e ON e.id = s.expense_id
                       WHERE e.group_id = g.id AND s.user_id = ?), 0)
          + COALESCE((SELECT SUM(t.amount_centavos) FROM settlements t
-                      WHERE t.group_id = g.id AND t.from_user = ?), 0)
+                      WHERE t.group_id = g.id AND t.from_user = ? AND t.status = 'confirmed'), 0)
          - COALESCE((SELECT SUM(t.amount_centavos) FROM settlements t
-                      WHERE t.group_id = g.id AND t.to_user = ?), 0)
+                      WHERE t.group_id = g.id AND t.to_user = ? AND t.status = 'confirmed'), 0)
        ) AS netCentavos
      FROM ${GROUPS} g
      JOIN group_members m ON m.group_id = g.id AND m.user_id = ? AND m.status = 'active'

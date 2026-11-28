@@ -1,4 +1,4 @@
-// The two server-side state machines. Tables and events are listed in docs/state-machines.md.
+// The server-side state machines. Tables and events are listed in docs/state-machines.md.
 
 export const ACCOUNT_STATUS = Object.freeze({
   passwordPending: 'password_pending',
@@ -23,6 +23,25 @@ const memberTransitions: Record<MemberStatus, Partial<Record<MemberEvent, Member
   left: { rejoin: 'active' },
 };
 
+export const PAYMENT_STATUS = Object.freeze({
+  pending: 'pending',
+  confirmed: 'confirmed',
+  rejected: 'rejected',
+} as const);
+export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
+export type PaymentEvent = 'confirm' | 'reject';
+
+const paymentTransitions: Record<PaymentStatus, Partial<Record<PaymentEvent, PaymentStatus>>> = {
+  pending: { confirm: 'confirmed', reject: 'rejected' },
+  confirmed: {},
+  rejected: {},
+};
+
+// A payment's first status depends on who records it: the receiver can't be cheated by
+// their own record, but the payer's claim has to wait for the receiver.
+export const initialPaymentStatus = (recordedBy: 'payer' | 'receiver'): PaymentStatus =>
+  recordedBy === 'receiver' ? 'confirmed' : 'pending';
+
 export class TransitionError extends Error {}
 
 function next<S extends string, E extends string>(
@@ -39,3 +58,5 @@ export const transitionAccount = (state: AccountStatus, event: AccountEvent) =>
   next(accountTransitions, state, event);
 export const transitionMember = (state: MemberStatus, event: MemberEvent) =>
   next(memberTransitions, state, event);
+export const transitionPayment = (state: PaymentStatus, event: PaymentEvent) =>
+  next(paymentTransitions, state, event);

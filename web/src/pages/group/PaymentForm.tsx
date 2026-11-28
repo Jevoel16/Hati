@@ -14,6 +14,8 @@ import {
 import { useUser } from '../../lib/session.tsx';
 import type { Group, Payment } from '../../lib/types.ts';
 
+type Method = 'transfer' | 'cash';
+
 export function PaymentForm({
   group,
   prefill,
@@ -35,19 +37,34 @@ export function PaymentForm({
     prefill ? toAmountInput(prefill.amountCentavos, currency) : '',
   );
   const [settledOn, setSettledOn] = useState(todayIso());
+  const [method, setMethod] = useState<Method>('transfer');
+  const [referenceNo, setReferenceNo] = useState('');
   const [amountError, setAmountError] = useState<string>();
+  const [referenceError, setReferenceError] = useState<string>();
+
+  // Same rules as the server: whoever got the money can mark it paid, cash included. A payer's
+  // transfer waits for the receiver, who checks the reference number in their own app.
+  const iReceived = toUser === me.id;
+  const cashAllowed = iReceived || (group.role === 'admin' && fromUser !== me.id);
+  const paidBy = cashAllowed ? method : 'transfer';
+  const needsReference = paidBy === 'transfer' && !iReceived;
+  const receiverName = group.members.find((m) => m.userId === toUser)?.name ?? 'the receiver';
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     const amountCentavos = parseAmount(amount, currency);
+    const reference = paidBy === 'transfer' ? referenceNo.trim() : '';
+    const missingReference = needsReference && !reference;
     setAmountError(amountCentavos ? undefined : `Enter an amount, like ${sampleAmount(currency)}.`);
-    if (!amountCentavos) return;
+    setReferenceError(missingReference ? 'Add the reference number from the receipt.' : undefined);
+    if (!amountCentavos || missingReference) return;
     void run(() =>
       api('POST', `/groups/${group.id}/settlements`, {
         fromUser,
         toUser,
         amountCentavos,
         settledOn,
+        referenceNo: reference || null,
       }),
     ).then((ok) => ok && onSaved());
   };
@@ -86,6 +103,48 @@ export function PaymentForm({
           onChange={(e) => setAmount(e.target.value)}
           error={amountError ?? fieldError(submission, 'amountCentavos')}
         />
+        <fieldset className="stack stack--sm">
+          <legend className="legend">How was it paid?</legend>
+          <div className="choice-row">
+            <label className="choice">
+              <input
+                type="radio"
+                name="payment-method"
+                checked={paidBy === 'transfer'}
+                onChange={() => setMethod('transfer')}
+              />
+              GCash, Maya or bank
+            </label>
+            <label className="choice">
+              <input
+                type="radio"
+                name="payment-method"
+                checked={paidBy === 'cash'}
+                disabled={!cashAllowed}
+                onChange={() => setMethod('cash')}
+              />
+              Cash
+            </label>
+          </div>
+          {!cashAllowed && (
+            <p className="muted">Paid in cash? {receiverName} marks it as paid on their side.</p>
+          )}
+        </fieldset>
+        {paidBy === 'transfer' && (
+          <TextField
+            label={needsReference ? 'Reference number' : 'Reference number (optional)'}
+            autoComplete="off"
+            spellCheck={false}
+            value={referenceNo}
+            onChange={(e) => setReferenceNo(e.target.value)}
+            hint={
+              needsReference
+                ? `On your receipt. ${receiverName} checks it before the payment counts.`
+                : undefined
+            }
+            error={referenceError ?? fieldError(submission, 'referenceNo')}
+          />
+        )}
         <TextField
           label="Date"
           type="date"
@@ -98,7 +157,9 @@ export function PaymentForm({
           <button type="button" className="button button--quiet" onClick={onClose}>
             Cancel
           </button>
-          <SubmitButton state={submission}>Record payment</SubmitButton>
+          <SubmitButton state={submission}>
+            {needsReference ? `Ask ${receiverName} to confirm` : 'Mark as paid'}
+          </SubmitButton>
         </div>
       </form>
     </Dialog>

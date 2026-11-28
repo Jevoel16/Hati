@@ -95,7 +95,9 @@ export async function requireGroup(q: Queryable, groupId: string) {
 export async function getBalances(ctx: Ctx, user: User, groupId: string) {
   await requireMember(ctx.db, groupId, user.id);
   const { balances } = await groupBalances(ctx.db, groupId);
-  return { balances, payments: simplifyDebts(balances) };
+  // Pending payments don't count yet, but the page shows them so nobody pays twice.
+  const pending = await ledger.pendingSettlements(ctx.db, groupId);
+  return { balances, payments: simplifyDebts(balances), pending };
 }
 
 // The demo account and its groups are kept apart from real users, because the demo is reset daily.

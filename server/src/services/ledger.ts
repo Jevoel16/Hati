@@ -4,7 +4,13 @@ import * as groups from '../data/groups.js';
 import type { Member, Membership } from '../data/groups.js';
 import * as ledger from '../data/ledger.js';
 import type { SettlementInput } from '../data/ledger.js';
-import type { User } from '../data/users.js';
+import { isDuplicateKey, type User } from '../data/users.js';
+import {
+  initialPaymentStatus,
+  transitionPayment,
+  type PaymentEvent,
+  type PaymentStatus,
+} from '../domain/machines.js';
 import type { Category } from '../domain/money.js';
 import { formatMoney } from '../domain/money.js';
 import {
@@ -14,7 +20,7 @@ import {
   splitExact,
   type Share,
 } from '../domain/split.js';
-import { badRequest, forbidden, notFound } from '../errors.js';
+import { badRequest, conflict, forbidden, notFound } from '../errors.js';
 import { requireGroup, requireMember } from './groups.js';
 
 export type SplitInput =
@@ -181,35 +187,92 @@ export async function getSummary(ctx: Ctx, user: User, groupId: string) {
   return { byCategory, byMonth };
 }
 
+// The receiver records what they got (confirmed). Anyone else records a claim that waits for
+// the receiver, and a claim needs a reference number the receiver can look up. Cash has none,
+// so only the receiver (or an admin for them) can record it.
+function recordingSide(user: User, input: SettlementInput): 'payer' | 'receiver' {
+  if (user.id === input.toUser) return 'receiver';
+  if (user.id === input.fromUser && !input.referenceNo) {
+    const message = 'Add the reference number. Cash is marked as paid by the person who got it.';
+    throw badRequest(message, { referenceNo: message });
+  }
+  return input.referenceNo ? 'payer' : 'receiver';
+}
+
 export async function createSettlement(
   ctx: Ctx,
   user: User,
   groupId: string,
   input: SettlementInput,
-): Promise<string> {
+): Promise<{ id: string; status: PaymentStatus }> {
   if (input.fromUser === input.toUser) {
     throw badRequest('Pick two different people.', { toUser: 'Pick two different people.' });
   }
-  return ctx.db.transaction(async (tx) => {
+  try {
+    return await ctx.db.transaction(async (tx) => {
+      const membership = await requireMember(tx, groupId, user.id);
+      requireOwnerOrAdmin(membership, user, [input.fromUser, input.toUser]);
+      const status = initialPaymentStatus(recordingSide(user, input));
+      const { currency } = await requireGroup(tx, groupId);
+      // People who left can still be paid back, so any past or present member is accepted.
+      const members = await groups.listMembers(tx, groupId);
+      const from = members.find((m) => m.userId === input.fromUser);
+      const to = members.find((m) => m.userId === input.toUser);
+      if (!from || !to) {
+        const message = 'Both people must belong to the group.';
+        throw badRequest(message, { toUser: message });
+      }
+      const id = await ledger.insertSettlement(tx, groupId, user.id, input, status);
+      const amount = formatMoney(input.amountCentavos, currency);
+      await activity.record(tx, {
+        groupId,
+        actorId: user.id,
+        action: 'settlement_added',
+        summary:
+          status === 'pending'
+            ? `sent a ${amount} payment from ${from.name} to ${to.name} for ${to.name} to confirm`
+            : `recorded a ${amount} payment from ${from.name} to ${to.name}`,
+      });
+      return { id, status };
+    });
+  } catch (error) {
+    if (!isDuplicateKey(error)) throw error;
+    const message = 'This reference number is already on another payment in this group.';
+    throw badRequest(message, { referenceNo: message });
+  }
+}
+
+// Only the receiver knows whether the money arrived. An admin steps in only once they've left.
+export async function reviewSettlement(
+  ctx: Ctx,
+  user: User,
+  groupId: string,
+  settlementId: string,
+  event: PaymentEvent,
+) {
+  await ctx.db.transaction(async (tx) => {
     const membership = await requireMember(tx, groupId, user.id);
-    requireOwnerOrAdmin(membership, user, [input.fromUser, input.toUser]);
     const { currency } = await requireGroup(tx, groupId);
-    // People who left can still be paid back, so any past or present member is accepted.
+    const settlement = await ledger.findSettlement(tx, groupId, settlementId);
+    if (!settlement) throw notFound('Payment');
     const members = await groups.listMembers(tx, groupId);
-    const from = members.find((m) => m.userId === input.fromUser);
-    const to = members.find((m) => m.userId === input.toUser);
-    if (!from || !to) {
-      const message = 'Both people must belong to the group.';
-      throw badRequest(message, { toUser: message });
+    const receiver = members.find((m) => m.userId === settlement.toUser);
+    const receiverLeft = receiver?.status !== 'active';
+    if (user.id !== settlement.toUser && !(membership.role === 'admin' && receiverLeft)) {
+      throw forbidden('Only the person who received this payment can confirm it.');
     }
-    const id = await ledger.insertSettlement(tx, groupId, user.id, input);
+    if (settlement.status !== 'pending') {
+      throw conflict(`This payment was already ${settlement.status}.`);
+    }
+    await ledger.setSettlementStatus(tx, settlementId, transitionPayment(settlement.status, event));
+    const payer = members.find((m) => m.userId === settlement.fromUser)?.name ?? 'someone';
+    const amount = formatMoney(settlement.amountCentavos, currency);
     await activity.record(tx, {
       groupId,
       actorId: user.id,
-      action: 'settlement_added',
-      summary: `recorded a ${formatMoney(input.amountCentavos, currency)} payment from ${from.name} to ${to.name}`,
+      action: event === 'confirm' ? 'settlement_confirmed' : 'settlement_rejected',
+      summary: `${event === 'confirm' ? 'confirmed' : 'rejected'} ${payer}'s ${amount} payment`,
     });
-    return id;
   });
 }
 

@@ -12,6 +12,8 @@ export type Action =
   | 'expense_deleted'
   | 'settlement_added'
   | 'settlement_deleted'
+  | 'settlement_confirmed'
+  | 'settlement_rejected'
   | 'currency_changed';
 
 export type GroupEvent = { id: number; groupId: string; action: Action | 'group_deleted' };

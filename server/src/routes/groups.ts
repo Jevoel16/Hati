@@ -137,9 +137,22 @@ export function groupRoutes(ctx: Ctx): Router {
 
   router.post('/groups/:id/settlements', async (req, res) => {
     const input = schemas.settlement.parse(req.body);
-    const id = await ledger.createSettlement(ctx, currentUser(res), param(req.params.id), input);
-    res.status(201).json({ id });
+    const created = await ledger.createSettlement(
+      ctx,
+      currentUser(res),
+      param(req.params.id),
+      input,
+    );
+    res.status(201).json(created);
   });
+
+  for (const event of ['confirm', 'reject'] as const) {
+    router.post(`/groups/:id/settlements/:settlementId/${event}`, async (req, res) => {
+      const [groupId, settlementId] = [param(req.params.id), param(req.params.settlementId)];
+      await ledger.reviewSettlement(ctx, currentUser(res), groupId, settlementId, event);
+      res.status(204).end();
+    });
+  }
 
   router.delete('/groups/:id/settlements/:settlementId', async (req, res) => {
     const [groupId, settlementId] = [param(req.params.id), param(req.params.settlementId)];

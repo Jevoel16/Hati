@@ -68,11 +68,20 @@ export const expense = z.object({
   ]),
 });
 
+// GCash and Maya show references with spaces ("1234 567 890123"), so spaces and dashes are dropped.
+const referenceNo = z
+  .string()
+  .transform((ref) => ref.replace(/[\s-]/g, '').toUpperCase())
+  .pipe(z.string().regex(/^[A-Z0-9]{6,32}$/, 'Use the 6 to 32 letters or digits from the receipt.'))
+  .nullable()
+  .default(null);
+
 export const settlement = z.object({
   fromUser: id,
   toUser: id,
   amountCentavos: amount,
   settledOn: date,
+  referenceNo,
 });
 
 export const paymentQr = z.object({

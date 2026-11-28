@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { computeBalances, simplifyDebts, type Balance } from './balances.js';
 import { BOM, csvCell, toCsv } from './csv.js';
-import { TransitionError, transitionAccount, transitionMember } from './machines.js';
+import {
+  initialPaymentStatus,
+  TransitionError,
+  transitionAccount,
+  transitionMember,
+  transitionPayment,
+} from './machines.js';
 import { formatMoney, minorDigits, toMajorString } from './money.js';
 import { amountText, crc16, encode, parseQrPh, tlv, withAmount, type Field } from './qrph.js';
 import { SplitError, splitByPercent, splitEqually, splitExact } from './split.js';
@@ -268,6 +274,22 @@ describe('state machines', () => {
   it('member: rejects leaving twice or rejoining while active', () => {
     assert.throws(() => transitionMember('left', 'leave'), TransitionError);
     assert.throws(() => transitionMember('active', 'rejoin'), TransitionError);
+  });
+
+  it('payment: the payer’s claim waits, the receiver’s record counts', () => {
+    assert.equal(initialPaymentStatus('payer'), 'pending');
+    assert.equal(initialPaymentStatus('receiver'), 'confirmed');
+  });
+
+  it('payment: the receiver confirms or rejects a pending one', () => {
+    assert.equal(transitionPayment('pending', 'confirm'), 'confirmed');
+    assert.equal(transitionPayment('pending', 'reject'), 'rejected');
+  });
+
+  it('payment: rejects reviewing a payment twice', () => {
+    assert.throws(() => transitionPayment('confirmed', 'reject'), TransitionError);
+    assert.throws(() => transitionPayment('confirmed', 'confirm'), TransitionError);
+    assert.throws(() => transitionPayment('rejected', 'confirm'), TransitionError);
   });
 });
 

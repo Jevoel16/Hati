@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Queryable } from '../db.js';
 import type { Delta } from '../domain/balances.js';
+import type { PaymentStatus } from '../domain/machines.js';
 import type { Category } from '../domain/money.js';
 import type { Share } from '../domain/split.js';
 
@@ -25,18 +26,21 @@ export type Settlement = {
   createdBy: string;
   amountCentavos: number;
   settledOn: string;
+  status: PaymentStatus;
+  referenceNo: string | null;
   createdAt: Date;
 };
 export type SettlementInput = Pick<
   Settlement,
-  'fromUser' | 'toUser' | 'amountCentavos' | 'settledOn'
+  'fromUser' | 'toUser' | 'amountCentavos' | 'settledOn' | 'referenceNo'
 >;
 
 const EXPENSE_COLUMNS = `id, description, amount_centavos AS amountCentavos, category,
   split_type AS splitType, spent_on AS spentOn, paid_by AS paidBy, created_by AS createdBy,
   created_at AS createdAt`;
 const SETTLEMENT_COLUMNS = `id, from_user AS fromUser, to_user AS toUser, created_by AS createdBy,
-  amount_centavos AS amountCentavos, settled_on AS settledOn, created_at AS createdAt`;
+  amount_centavos AS amountCentavos, settled_on AS settledOn, status, reference_no AS referenceNo,
+  created_at AS createdAt`;
 
 export async function insertExpense(
   q: Queryable,
@@ -169,7 +173,7 @@ export async function settlementsInMonth(
 ): Promise<Settlement[]> {
   return q.query<Settlement>(
     `SELECT ${SETTLEMENT_COLUMNS} FROM settlements
-     WHERE group_id = ? AND settled_on >= ? AND settled_on < DATE_ADD(?, INTERVAL 1 MONTH)
+     WHERE group_id = ? AND status = 'confirmed' AND settled_on >= ? AND settled_on < DATE_ADD(?, INTERVAL 1 MONTH)
      ORDER BY settled_on, created_at, id LIMIT ?`,
     [groupId, `${month}-01`, `${month}-01`, MONTH_ROW_LIMIT],
   );
@@ -180,15 +184,37 @@ export async function insertSettlement(
   groupId: string,
   createdBy: string,
   input: SettlementInput,
+  status: PaymentStatus,
 ): Promise<string> {
   const id = randomUUID();
   await q.query(
     `INSERT INTO settlements (id, group_id, from_user, to_user, created_by, amount_centavos,
-       settled_on, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))`,
-    [id, groupId, input.fromUser, input.toUser, createdBy, input.amountCentavos, input.settledOn],
+       settled_on, status, reference_no, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))`,
+    [
+      id,
+      groupId,
+      input.fromUser,
+      input.toUser,
+      createdBy,
+      input.amountCentavos,
+      input.settledOn,
+      status,
+      input.referenceNo,
+    ],
   );
   return id;
+}
+
+export async function setSettlementStatus(
+  q: Queryable,
+  id: string,
+  status: PaymentStatus,
+): Promise<void> {
+  await q.query('UPDATE settlements SET status = ?, reviewed_at = UTC_TIMESTAMP(3) WHERE id = ?', [
+    status,
+    id,
+  ]);
 }
 
 export async function findSettlement(
@@ -220,6 +246,15 @@ export async function listSettlements(
   );
 }
 
+export async function pendingSettlements(q: Queryable, groupId: string) {
+  return q.query<Pick<Settlement, 'id' | 'fromUser' | 'toUser' | 'amountCentavos'>>(
+    `SELECT id, from_user AS fromUser, to_user AS toUser, amount_centavos AS amountCentavos
+     FROM settlements WHERE group_id = ? AND status = 'pending'
+     ORDER BY created_at LIMIT 100`,
+    [groupId],
+  );
+}
+
 // Once money is recorded in a currency, changing the currency would change what it means.
 export async function hasEntries(q: Queryable, groupId: string): Promise<boolean> {
   const rows = await q.query<{ found: number }>(
@@ -230,7 +265,7 @@ export async function hasEntries(q: Queryable, groupId: string): Promise<boolean
   return Boolean(rows[0]?.found);
 }
 
-// Every movement of money in the group as a signed amount per person.
+// Every movement of money in the group as a signed amount per person. Only confirmed payments count.
 export async function balanceDeltas(q: Queryable, groupId: string): Promise<Delta[]> {
   return q.query<Delta>(
     `SELECT paid_by AS userId, SUM(amount_centavos) AS deltaCentavos
@@ -241,10 +276,10 @@ export async function balanceDeltas(q: Queryable, groupId: string): Promise<Delt
        WHERE e.group_id = ? GROUP BY s.user_id
      UNION ALL
      SELECT from_user, SUM(amount_centavos)
-       FROM settlements WHERE group_id = ? GROUP BY from_user
+       FROM settlements WHERE group_id = ? AND status = 'confirmed' GROUP BY from_user
      UNION ALL
      SELECT to_user, -SUM(amount_centavos)
-       FROM settlements WHERE group_id = ? GROUP BY to_user`,
+       FROM settlements WHERE group_id = ? AND status = 'confirmed' GROUP BY to_user`,
     [groupId, groupId, groupId, groupId],
   );
 }

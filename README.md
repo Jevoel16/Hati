@@ -53,7 +53,7 @@ Hati (Filipino for "to split") is for housemates, project groups and friends who
 - Each member's balance, and the fewest payments that settle the whole group
 - Balances and an activity feed that update live, with no refresh
 - Payment QRs in peso groups: save up to 5 InstaPay QRs (GCash, Maya, Landbank or any bank), and the people who owe you pick one and get it with the exact amount filled in
-- Recorded payments that adjust everyone's balance
+- Recorded payments that adjust everyone's balance once the receiver confirms them: the payer gives the GCash, Maya or bank reference number, and cash is marked paid by the person who got it
 - Spending summary by category and by month, and any month downloaded as a CSV expense report
 - Sign-in with Google or GitHub, plus a public demo account
 - A username and password chosen on first sign-in
@@ -132,7 +132,7 @@ All settings are environment variables; [.env.example](.env.example) lists them 
 2. Create a group and send its invite link or QR code to the others; they can scan it from Join a group.
 3. Optionally add the InstaPay QR of each wallet or bank you use on the Account page, so people who owe you can pay the exact amount.
 4. Add expenses as they happen and pick how each one is split.
-5. Check the Balances tab for the fewest payments that settle up, use Show QR to pick one of the payee's QRs and pay or share it, and record each payment once it is made.
+5. Check the Balances tab for the fewest payments that settle up, use Show QR to pick one of the payee's QRs and pay or share it, and record each payment once it is made with its reference number. The receiver confirms it before it counts.
 
 Guides: [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Deploying to Vercel](docs/deploy.md) · [Security](docs/security.md) · [State machines](docs/state-machines.md) · [Performance](docs/performance.md)
 

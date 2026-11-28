@@ -64,7 +64,8 @@ export type InvitePreview = {
 
 export type Balance = { userId: string; netCentavos: number };
 export type Payment = { fromUser: string; toUser: string; amountCentavos: number };
-export type Balances = { balances: Balance[]; payments: Payment[] };
+export type PendingPayment = Payment & { id: string };
+export type Balances = { balances: Balance[]; payments: Payment[]; pending: PendingPayment[] };
 export type PaymentMethod = { id: string; label: string; payeeName: string };
 export type PaymentQr = {
   amountCentavos: number;
@@ -112,6 +113,8 @@ export type Settlement = {
   createdBy: string;
   amountCentavos: number;
   settledOn: string;
+  status: 'pending' | 'confirmed' | 'rejected';
+  referenceNo: string | null;
 };
 export type ActivityEntry = {
   id: number;

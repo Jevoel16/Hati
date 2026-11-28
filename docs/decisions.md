@@ -116,3 +116,11 @@ Short records of the choices that are not obvious from the code.
 - **Why not `users.status`:** that column is the account-setup lifecycle, and `requireActive` blocks the API until it is `active`. Folding the tour into it would double its states (active with and without the tour) and let an unseen tour block every route. Whether the tour was seen is a single fact with no data that depends on it, so a timestamp is enough, and the steps themselves live in the client machine. `localStorage` would show the tour again on every new device.
 - **Accessibility:** the panel is not a modal: nothing behind it is made `inert` or `aria-hidden`, so a screen reader can still read the page. Focus moves to each step's heading, a polite live region says "Step 2 of 4", Escape skips it, and the fade runs only when the user allows motion.
 - **Trade-off:** the demo login is shared, so it never stores the flag and the tour starts again on every page load for demo visitors.
+
+## 19. The receiver confirms a payment, using its reference number
+
+- **Problem:** any payer could record a payment and clear their own debt without the receiver agreeing.
+- **Options:** keep trusting the group; make the payer upload a receipt screenshot; make the payer give the transfer's reference number and have the receiver confirm.
+- **Choice:** a payment the payer records is `pending` and needs the GCash, Maya or bank reference number. The receiver looks it up in their own app and confirms or rejects it, and only `confirmed` payments count. Cash has no reference number, so only the receiver can mark it paid, and a payment the receiver records is confirmed straight away. The same reference number can't be used twice in one group (a unique key on `group_id, reference_no`).
+- **Why not screenshots:** they would bring file uploads back, which decision 14 avoids, and a screenshot is easy to fake while a reference number can be checked in the receiver's own app.
+- **Trade-off:** GCash and Maya have no public API for checking a reference, so the receiver checks it by hand. Payments recorded before this change were kept as `confirmed`.

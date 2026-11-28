@@ -199,9 +199,12 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
     { "userId": "9b2f…", "netCentavos": 666 },
     { "userId": "71aa…", "netCentavos": -666 }
   ],
-  "payments": [{ "fromUser": "71aa…", "toUser": "9b2f…", "amountCentavos": 666 }]
+  "payments": [{ "fromUser": "71aa…", "toUser": "9b2f…", "amountCentavos": 666 }],
+  "pending": [{ "id": "a1c9…", "fromUser": "71aa…", "toUser": "9b2f…", "amountCentavos": 500 }]
 }
 ```
+
+Balances and `payments` count confirmed payments only. `pending` lists payments still waiting for the receiver, so the page can show them instead of asking for a second payment.
 
 `GET /groups/:id/payment-qr?from=<userId>&to=<userId>` returns every QR the payee saved, each with the exact amount of that settle-up payment filled in, so the payer can pick one. The amount comes from the current `payments` above, never from the request. `404` when there is no such payment, the payee has no payment QR, or the group is not in pesos (QR Ph carries pesos only).
 
@@ -316,6 +319,8 @@ Categories: `rent`, `utilities`, `groceries`, `food`, `transport`, `supplies`, `
       "createdBy": "71aa…",
       "amountCentavos": 500,
       "settledOn": "2026-11-02",
+      "status": "pending",
+      "referenceNo": "1234567890123",
       "createdAt": "2026-11-02T01:00:00.000Z"
     }
   ],
@@ -323,11 +328,26 @@ Categories: `rent`, `utilities`, `groceries`, `food`, `transport`, `supplies`, `
 }
 ```
 
-`POST /groups/:id/settlements` → `201 { "id": "a1c9…" }` (payer, receiver or admin)
+`status` is `pending`, `confirmed` or `rejected`; only `confirmed` counts. `referenceNo` is `null` for cash.
+
+`POST /groups/:id/settlements` → `201 { "id": "a1c9…", "status": "pending" }` (payer, receiver or admin)
 
 ```json
-{ "fromUser": "71aa…", "toUser": "9b2f…", "amountCentavos": 500, "settledOn": "2026-11-02" }
+{
+  "fromUser": "71aa…",
+  "toUser": "9b2f…",
+  "amountCentavos": 500,
+  "settledOn": "2026-11-02",
+  "referenceNo": "1234 567 890123"
+}
 ```
+
+- Recorded by the receiver: `confirmed` straight away. `referenceNo` is optional; leave it `null` for cash.
+- Recorded by the payer: `pending`, and `referenceNo` is required (6 to 32 letters or digits; spaces and dashes are dropped). Without it the answer is `400` with `fields.referenceNo`, because cash can only be marked paid by the person who got it.
+- Recorded by an admin for two other people: `pending` with a reference number, `confirmed` without one.
+- `400` with `fields.referenceNo` when the same reference number is already on another payment in the group.
+
+`POST /groups/:id/settlements/:settlementId/confirm` and `.../reject` → `204` (the receiver; an admin only once the receiver has left). `403` for anyone else, `409` when the payment is no longer pending.
 
 `DELETE /groups/:id/settlements/:settlementId` → `204` (whoever recorded it, or an admin)
 

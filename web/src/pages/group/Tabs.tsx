@@ -69,6 +69,47 @@ function DeleteButton({
   );
 }
 
+// Only the receiver can say whether the money arrived; the server checks the same rule.
+function ReviewButtons({ path, onDone }: { path: string; onDone: () => void }) {
+  const [submission, run] = useSubmission();
+  const review = (event: 'confirm' | 'reject') => {
+    if (event === 'reject' && !window.confirm('Reject this payment? It won’t count.')) return;
+    void run(() => api('POST', `${path}/${event}`)).then((ok) => ok && onDone());
+  };
+  const busy = submission.status === 'submitting';
+  return (
+    <span className="row">
+      <button type="button" className="button" disabled={busy} onClick={() => review('confirm')}>
+        Confirm
+      </button>
+      <button
+        type="button"
+        className="button button--quiet"
+        disabled={busy}
+        onClick={() => review('reject')}
+      >
+        Reject
+      </button>
+      {submission.status === 'failed' && (
+        <span className="field-error" role="alert">
+          {submission.message}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function PaymentStatus({ payment, receiver }: { payment: Settlement; receiver: string }) {
+  switch (payment.status) {
+    case 'pending':
+      return <p className="status status--pending">Waiting for {receiver} to confirm</p>;
+    case 'confirmed':
+      return null;
+    case 'rejected':
+      return <p className="status status--rejected">Rejected by {receiver}, doesn’t count</p>;
+  }
+}
+
 function Section({
   title,
   tour,
@@ -92,6 +133,12 @@ export function BalancesTab() {
   const me = useUser();
   const payments = usePagedList<Settlement>(`/groups/${group.id}/settlements`, refreshKey);
   const canRecord = (ids: string[]) => group.role === 'admin' || ids.includes(me.id);
+  const hasLeft = (userId: string) =>
+    !group.members.some((m) => m.userId === userId && m.status === 'active');
+  const canReview = (s: Settlement) =>
+    s.status === 'pending' && (s.toUser === me.id || (group.role === 'admin' && hasLeft(s.toUser)));
+  const pendingFor = (p: Payment, pending: Payment[]) =>
+    pending.find((x) => x.fromUser === p.fromUser && x.toUser === p.toUser);
   // QR Ph (InstaPay) is pesos only, so other currencies never show a QR.
   const hasQr = (userId: string) =>
     group.currency === 'PHP' && group.members.some((m) => m.userId === userId && m.hasPaymentQr);
@@ -129,35 +176,45 @@ export function BalancesTab() {
                 </EmptyState>
               ) : (
                 <ul className="list">
-                  {data.payments.map((p) => (
-                    <li key={`${p.fromUser}-${p.toUser}`}>
-                      <span className="list-main">
-                        {nameOf(p.fromUser)} {p.fromUser === me.id ? 'pay' : 'pays'}{' '}
-                        {nameOf(p.toUser, true)}{' '}
-                        <span className="amount">{money(p.amountCentavos)}</span>
-                      </span>
-                      <span className="row">
-                        {hasQr(p.toUser) && (
-                          <button
-                            type="button"
-                            className="button button--quiet"
-                            onClick={() => setShowing(p)}
-                          >
-                            Show QR
-                          </button>
+                  {data.payments.map((p) => {
+                    const waiting = pendingFor(p, data.pending);
+                    return (
+                      <li key={`${p.fromUser}-${p.toUser}`}>
+                        <span className="list-main">
+                          {nameOf(p.fromUser)} {p.fromUser === me.id ? 'pay' : 'pays'}{' '}
+                          {nameOf(p.toUser, true)}{' '}
+                          <span className="amount">{money(p.amountCentavos)}</span>
+                        </span>
+                        {waiting ? (
+                          <p className="status status--pending">
+                            {money(waiting.amountCentavos)} sent, waiting for{' '}
+                            {nameOf(p.toUser, true)} to confirm
+                          </p>
+                        ) : (
+                          <span className="row">
+                            {hasQr(p.toUser) && (
+                              <button
+                                type="button"
+                                className="button button--quiet"
+                                onClick={() => setShowing(p)}
+                              >
+                                Show QR
+                              </button>
+                            )}
+                            {canRecord([p.fromUser, p.toUser]) && (
+                              <button
+                                type="button"
+                                className="button button--quiet"
+                                onClick={() => recordPayment(p)}
+                              >
+                                Mark as paid
+                              </button>
+                            )}
+                          </span>
                         )}
-                        {canRecord([p.fromUser, p.toUser]) && (
-                          <button
-                            type="button"
-                            className="button button--quiet"
-                            onClick={() => recordPayment(p)}
-                          >
-                            Mark as paid
-                          </button>
-                        )}
-                      </span>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </Section>
@@ -176,14 +233,31 @@ export function BalancesTab() {
               <>
                 <ul className="list">
                   {page.items.map((s) => (
-                    <li key={s.id}>
+                    <li key={s.id} className={s.status === 'rejected' ? 'is-void' : undefined}>
                       <div className="list-main">
                         <p>
                           {nameOf(s.fromUser)} paid {nameOf(s.toUser, true)}
                         </p>
-                        <p className="muted">{formatDay(s.settledOn)}</p>
+                        <p className="muted">
+                          {formatDay(s.settledOn)} ·{' '}
+                          {s.referenceNo ? (
+                            <span className="ref">Ref {s.referenceNo}</span>
+                          ) : (
+                            'Cash'
+                          )}
+                        </p>
+                        <PaymentStatus payment={s} receiver={nameOf(s.toUser, true)} />
+                        {canReview(s) && (
+                          <p className="muted">Check the reference number in your app first.</p>
+                        )}
                       </div>
                       <span className="amount">{money(s.amountCentavos)}</span>
+                      {canReview(s) && (
+                        <ReviewButtons
+                          path={`/groups/${group.id}/settlements/${s.id}`}
+                          onDone={refresh}
+                        />
+                      )}
                       {canRecord([s.createdBy]) && (
                         <DeleteButton
                           label="Delete this payment"

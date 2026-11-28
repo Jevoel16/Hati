@@ -186,6 +186,26 @@ fieldset {
   color: var(--owes);
 }
 
+/* A payment's state, said in words so it never depends on color alone. */
+.status {
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.status--pending {
+  color: var(--owes);
+}
+.status--rejected {
+  color: var(--danger);
+}
+.is-void .amount {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.ref {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 /* The one focal point of the group page. */
 .balance-hero {
   display: grid;
