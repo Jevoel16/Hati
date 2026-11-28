@@ -55,23 +55,22 @@ Hati (Filipino for "to split") is for housemates, project groups and friends who
 - Payment QRs in peso groups: save up to 5 InstaPay QRs (GCash, Maya, Landbank or any bank), and the people who owe you pick one and get it with the exact amount filled in
 - Recorded payments that adjust everyone's balance once the receiver confirms them: the payer gives the GCash, Maya or bank reference number, and cash is marked paid by the person who got it
 - Spending summary by category and by month, and any month downloaded as a CSV expense report
-- Sign-in with Google or GitHub, then a password of your own
-- A username and password chosen on first sign-in
+- Sign-in with Google or GitHub; the first sign-in asks for a username and a password, and every password field has a Show button
 - A short guided tour for first-time users (start a group, add an expense, read balances, settle up) that can be skipped or replayed from the account page
 - A layout that uses the full width on desktop and phones, a system, light or dark theme switch and full keyboard access
 - Landing page with How it works, Features and Questions pages linked from its footer
 
 ## Tech Stack
 
-| Layer     | Tools                                                                          |
-| --------- | ------------------------------------------------------------------------------ |
-| Front end | React 19.3.1, React Router 7.18.5, Vite 8.3.8, plain CSS                       |
-| QR codes  | qrcode-generator 2.0.4 (drawing), jsQR 1.4.0 (camera and photo scanning)       |
-| Back end  | Node.js 26.13.1, Express 5.3.0, ws 8.23.0, Zod 4.6.7, TypeScript 6.0.3         |
-| Database  | MySQL 8 locally, TiDB Cloud deployed, through mysql2 3.24.6                    |
-| Hosting   | Vercel (static site, API and WebSocket in one function), TiDB Cloud            |
-| Analytics | Vercel Web Analytics through @vercel/analytics 2.0.1                           |
-| Tooling   | node:test through tsx 4.23.15, ESLint 10.15.0, Prettier 3.10.1, GitHub Actions |
+| Layer     | Tools                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------- |
+| Front end | React 19.3.1, React Router 7.18.5, Vite 8.3.8, plain CSS, Instrument Serif (self-hosted) |
+| QR codes  | qrcode-generator 2.0.4 (drawing), jsQR 1.4.0 (camera and photo scanning)                 |
+| Back end  | Node.js 26.13.1, Express 5.3.0, ws 8.23.0, Zod 4.6.7, TypeScript 6.0.3                   |
+| Database  | MySQL 8 locally, TiDB Cloud deployed, through mysql2 3.24.6                              |
+| Hosting   | Vercel (static site, API and WebSocket in one function), TiDB Cloud                      |
+| Analytics | Vercel Web Analytics through @vercel/analytics 2.0.1                                     |
+| Tooling   | node:test through tsx 4.23.15, ESLint 10.15.0, Prettier 3.10.1, GitHub Actions           |
 
 ## Architecture
 
