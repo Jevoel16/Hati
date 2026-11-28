@@ -33,12 +33,13 @@ const fakeProviderFetch = (async (input: string | URL | Request, init?: RequestI
   return json({ id: [...email].reduce((sum, ch) => sum + ch.charCodeAt(0), 0), name });
 }) as typeof fetch;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- test bodies are asserted field by field
 export type Reply<T = any> = {
   status: number;
   body: T;
   location: string | null;
   headers: Headers;
-}; // eslint-disable-line @typescript-eslint/no-explicit-any -- test bodies are asserted field by field
+};
 
 export type Client = {
   cookieHeader(): string;
