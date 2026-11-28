@@ -1,15 +1,51 @@
 /* App components. Sections are separated by space; lines only divide rows inside a list. */
+/* The account controls stay on one line: a long name shortens with an ellipsis, and below
+   22rem, where even a short name cannot fit beside the wordmark, they get their own row. */
 .shell-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s4);
+  gap: var(--s2) var(--s4);
   padding-block: var(--s3);
 }
 .shell-header nav {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--s2);
+  min-width: 0;
+}
+.shell-header nav .button {
+  white-space: nowrap;
+}
+.account-link {
+  display: block;
+  min-width: 2.75rem;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 44px;
+}
+@media (max-width: 30rem) {
+  .shell-header {
+    column-gap: var(--s3);
+  }
+  .shell-header nav {
+    gap: var(--s1);
+  }
+  .shell-header nav .button--quiet {
+    padding-inline: var(--s3);
+  }
+  .name-rest {
+    display: none;
+  }
+}
+@media (max-width: 22rem) {
+  .shell-header nav {
+    flex-basis: 100%;
+  }
 }
 main {
   padding-block: var(--s5) var(--s8);

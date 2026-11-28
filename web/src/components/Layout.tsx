@@ -62,6 +62,8 @@ export function Layout() {
     return <Navigate to={`/sign-in?next=${location.pathname}`} replace />;
   }
   const { user } = state.data;
+  // Phones show only the first name so the header stays on one line.
+  const [firstName, ...restOfName] = user.name.split(' ');
 
   const signOut = async () => {
     await api('POST', '/auth/sign-out').catch(() => {});
@@ -81,8 +83,9 @@ export function Layout() {
           </Link>
           <nav aria-label="Account">
             <ThemeToggle />
-            <Link to="/account" className="button button--link">
-              {user.name}
+            <Link to="/account" className="button button--link account-link">
+              {firstName}
+              {restOfName.length > 0 && <span className="name-rest"> {restOfName.join(' ')}</span>}
             </Link>
             <button type="button" className="button button--quiet" onClick={() => void signOut()}>
               Sign out
