@@ -234,6 +234,7 @@ fieldset {
 }
 .balance-hero .figure {
   font-family: var(--font-display);
+  font-size-adjust: var(--font-display-x);
   font-size: var(--t-hero);
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -241,6 +242,7 @@ fieldset {
 }
 .figure-sm {
   font-family: var(--font-display);
+  font-size-adjust: var(--font-display-x);
   font-size: var(--t-2xl);
   line-height: 1;
 }

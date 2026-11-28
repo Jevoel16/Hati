@@ -15,7 +15,7 @@ Sizes come from `npm run build`. Record Lighthouse scores here after the first d
 
 - The landing page is plain HTML and CSS; its only script is the small page-view counter.
 - The group page and its tabs are separate chunks, loaded only when a group is opened.
-- One font family is loaded (Instrument Serif, `display=swap`, preconnected); body text uses the system font.
+- One font family is loaded: Instrument Serif, self-hosted in `web/public/fonts` (SIL OFL), `font-display: swap`, with the Latin file preloaded. `font-size-adjust: 0.51` matches the Georgia fallback to its x-height, so headings do not jump when it loads. Body text uses the system font.
 - Hashed assets are cached for a year (`vercel.json`).
 - Every list endpoint is paginated (20 per page, 50 at most), and every filter, join and sort column is indexed.
 - Balances are four grouped sums in one query; a page of expenses loads its shares in one extra query, not one per expense.

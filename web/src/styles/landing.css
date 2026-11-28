@@ -50,6 +50,7 @@ section {
 }
 .sample-figure {
   font-family: var(--font-display);
+  font-size-adjust: var(--font-display-x);
   font-size: clamp(2rem, 8vw, 3.25rem);
   line-height: 1;
   color: var(--accent);
@@ -105,6 +106,7 @@ figcaption {
   background: var(--accent);
   color: var(--on-accent);
   font-family: var(--font-display);
+  font-size-adjust: var(--font-display-x);
   font-size: var(--t-lg);
 }
 .phase::after {
@@ -467,6 +469,7 @@ figcaption {
 }
 .specimen-total .num {
   font-family: var(--font-display);
+  font-size-adjust: var(--font-display-x);
   font-size: var(--t-xl);
   font-weight: 400;
   color: var(--accent);
@@ -521,6 +524,7 @@ figcaption {
 }
 .faq dt {
   font-family: var(--font-display);
+  font-size-adjust: var(--font-display-x);
   font-size: var(--t-xl);
   line-height: 1.15;
   text-wrap: balance;
@@ -542,6 +546,7 @@ figcaption {
 }
 .entry-word {
   font-family: var(--font-display);
+  font-size-adjust: var(--font-display-x);
   font-size: var(--t-2xl);
   line-height: 1;
   color: var(--accent);
