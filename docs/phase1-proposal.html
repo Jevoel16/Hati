@@ -80,7 +80,7 @@
     <li><b>Groups.</b> A user creates a group (for example a boarding house, a project team or a trip) and invites others with a code, a link or a QR code to scan. Each group has an admin and members.</li>
     <li><b>Expenses.</b> Any member records an expense with the payer, amount, category, date and how it is split: equally, by exact amounts or by percentage.</li>
     <li><b>Balances.</b> The system computes each member's net balance and reduces the group's debts to the fewest payments needed to settle.</li>
-    <li><b>Settlements.</b> Members record a payment made to another member, and the balances adjust.</li>
+    <li><b>Settlements.</b> A member records a payment made to another member, and the receiver confirms or rejects it. Only confirmed payments change the balances. A GCash, Maya or bank transfer needs its reference number, which can't be used twice in a group; a cash payment is recorded by the person who received it.</li>
     <li><b>Payment QRs.</b> Members save up to five payment QRs (GCash, Maya or a bank), and whoever owes them scans one with the exact amount filled in. Payment QRs work in peso groups.</li>
     <li><b>Currency.</b> Each group picks its currency when it is created (Philippine peso by default), and every amount in the group uses it.</li>
     <li><b>Live monitoring.</b> Balances and an activity feed update in real time for everyone viewing the group, with no page refresh, through WebSockets.</li>
@@ -129,6 +129,7 @@
   <ul>
     <li>Amounts are stored as integers in the currency's smallest unit (centavos for pesos) to avoid rounding errors.</li>
     <li>Statuses are ENUM columns. Check constraints guard the data, and the same rules are enforced in code, since TiDB may not enforce CHECK.</li>
+    <li>A settlement's <code>status</code> is pending, confirmed or rejected, and only confirmed settlements count toward balances and reports.</li>
     <li>Parameterized queries only, through <code>mysql2</code>, with versioned migration files.</li>
     <li><code>sessions</code> holds one row per signed-in device; deleting the row signs that device out.</li>
     <li><code>group_events</code> is a short-lived outbox: each write adds a row in its transaction, and the server checks it every second to push new rows to that group's WebSockets.</li>
@@ -147,7 +148,7 @@
 
   <figure>
     <h4>Figure 1. Entity relationship diagram (crow's foot notation)</h4>
-    <svg viewBox="0 0 740 740" width="100%" role="img" aria-label="Crow's foot entity relationship diagram of all eleven tables">
+    <svg viewBox="0 0 740 782" width="100%" role="img" aria-label="Crow's foot entity relationship diagram of all eleven tables">
 <style>text{font-family:"Segoe UI",Arial,sans-serif}.mono{font-family:Consolas,monospace}</style>
 <path d="M255 65.0 L175 65.0" fill="none" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M249 70.0 L249 60.0" stroke="#4a5360" stroke-width="1.1"/>
@@ -191,13 +192,13 @@
 <path d="M600 224 L600 235" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M600 224 L595 235" stroke="#4a5360" stroke-width="1.1"/>
 <circle cx="600.0" cy="219.5" r="3.3" fill="#fff" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M330 40 L330 8 L727 8 L727 534.0 L685 534.0" fill="none" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M330 40 L330 8 L727 8 L727 576.0 L685 576.0" fill="none" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M335 34 L325 34" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M335 30 L325 30" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M674 534.0 L685 539.0" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M674 534.0 L685 534.0" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M674 534.0 L685 529.0" stroke="#4a5360" stroke-width="1.1"/>
-<circle cx="669.5" cy="534.0" r="3.3" fill="#fff" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M674 576.0 L685 581.0" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M674 576.0 L685 576.0" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M674 576.0 L685 571.0" stroke="#4a5360" stroke-width="1.1"/>
+<circle cx="669.5" cy="576.0" r="3.3" fill="#fff" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M360 40 L360 15 L717 15 L717 369.0 L685 369.0" fill="none" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M365 34 L355 34" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M365 30 L355 30" stroke="#4a5360" stroke-width="1.1"/>
@@ -254,13 +255,13 @@
 <path d="M509 411.0 L520 411.0" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M509 411.0 L520 406.0" stroke="#4a5360" stroke-width="1.1"/>
 <circle cx="504.5" cy="411.0" r="3.3" fill="#fff" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M420 358 L467 358 L467 548.0 L520 548.0" fill="none" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M420 358 L467 358 L467 590.0 L520 590.0" fill="none" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M426 353 L426 363" stroke="#4a5360" stroke-width="1.1"/>
 <path d="M430 353 L430 363" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M509 548.0 L520 553.0" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M509 548.0 L520 548.0" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M509 548.0 L520 543.0" stroke="#4a5360" stroke-width="1.1"/>
-<circle cx="504.5" cy="548.0" r="3.3" fill="#fff" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M509 590.0 L520 595.0" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M509 590.0 L520 590.0" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M509 590.0 L520 585.0" stroke="#4a5360" stroke-width="1.1"/>
+<circle cx="504.5" cy="590.0" r="3.3" fill="#fff" stroke="#4a5360" stroke-width="1.1"/>
 <rect x="10" y="40" width="165" height="93" rx="3" fill="#fff" stroke="#0b6e5f" stroke-width="1.1"/>
 <path d="M10 58 V43 Q10 40 13 40 H172 Q175 40 175 43 V58 Z" fill="#0b6e5f"/>
 <text x="92.5" y="52.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">group_members</text>
@@ -395,8 +396,8 @@
 <text x="292" y="340" class="mono" font-size="9" fill="#1b1f24">email_verified_at</text>
 <text x="415" y="340" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATETIME</text>
 <rect x="256" y="344" width="163" height="14" fill="#f1f5f4"/>
-<text x="292" y="354" class="mono" font-size="9" fill="#1b1f24">is_demo</text>
-<text x="415" y="354" text-anchor="end" class="mono" font-size="8" fill="#4a5360">BOOLEAN</text>
+<text x="292" y="354" class="mono" font-size="9" fill="#1b1f24">onboarded_at</text>
+<text x="415" y="354" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATETIME</text>
 <text x="292" y="368" class="mono" font-size="9" fill="#1b1f24">created_at</text>
 <text x="415" y="368" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATETIME</text>
 <rect x="520" y="40" width="165" height="163" rx="3" fill="#fff" stroke="#0b6e5f" stroke-width="1.1"/>
@@ -444,7 +445,7 @@
 <text x="557" y="291" class="mono" font-size="9" fill="#1b1f24">share_centavos</text>
 <text x="680" y="291" text-anchor="end" class="mono" font-size="8" fill="#4a5360">INT</text>
 <path d="M526.5 256 H524 V278 H526.5" fill="none" stroke="#0b6e5f" stroke-width="1.3"/>
-<rect x="520" y="330" width="165" height="135" rx="3" fill="#fff" stroke="#0b6e5f" stroke-width="1.1"/>
+<rect x="520" y="330" width="165" height="177" rx="3" fill="#fff" stroke="#0b6e5f" stroke-width="1.1"/>
 <path d="M520 348 V333 Q520 330 523 330 H682 Q685 330 685 333 V348 Z" fill="#0b6e5f"/>
 <text x="602.5" y="342.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">settlements</text>
 <text x="529" y="358" font-size="7.5" font-weight="700" fill="#0b6e5f">PK</text>
@@ -470,47 +471,55 @@
 <text x="557" y="442" class="mono" font-size="9" fill="#1b1f24">settled_on</text>
 <text x="680" y="442" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATE</text>
 <rect x="521" y="446" width="163" height="14" fill="#f1f5f4"/>
-<text x="557" y="456" class="mono" font-size="9" fill="#1b1f24">created_at</text>
-<text x="680" y="456" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATETIME</text>
-<rect x="520" y="495" width="165" height="107" rx="3" fill="#fff" stroke="#0b6e5f" stroke-width="1.1"/>
-<path d="M520 513 V498 Q520 495 523 495 H682 Q685 495 685 498 V513 Z" fill="#0b6e5f"/>
-<text x="602.5" y="507.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">activity_log</text>
-<text x="529" y="523" font-size="7.5" font-weight="700" fill="#0b6e5f">PK</text>
-<text x="557" y="523" class="mono" font-size="9" fill="#1b1f24">id</text>
-<text x="680" y="523" text-anchor="end" class="mono" font-size="8" fill="#4a5360">BIGINT</text>
-<rect x="521" y="527" width="163" height="14" fill="#f1f5f4"/>
-<text x="529" y="537" font-size="7.5" fill="#4a5360">FK</text>
-<text x="557" y="537" class="mono" font-size="9" fill="#1b1f24">group_id</text>
-<text x="680" y="537" text-anchor="end" class="mono" font-size="8" fill="#4a5360">CHAR(36)</text>
-<text x="529" y="551" font-size="7.5" fill="#4a5360">FK</text>
-<text x="557" y="551" class="mono" font-size="9" fill="#1b1f24">actor_id</text>
-<text x="680" y="551" text-anchor="end" class="mono" font-size="8" fill="#4a5360">CHAR(36)</text>
-<rect x="521" y="555" width="163" height="14" fill="#f1f5f4"/>
-<text x="557" y="565" class="mono" font-size="9" fill="#1b1f24">action</text>
-<text x="680" y="565" text-anchor="end" class="mono" font-size="8" fill="#4a5360">ENUM</text>
-<text x="557" y="579" class="mono" font-size="9" fill="#1b1f24">summary</text>
-<text x="680" y="579" text-anchor="end" class="mono" font-size="8" fill="#4a5360">VARCHAR(255)</text>
-<rect x="521" y="583" width="163" height="14" fill="#f1f5f4"/>
-<text x="557" y="593" class="mono" font-size="9" fill="#1b1f24">created_at</text>
-<text x="680" y="593" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATETIME</text>
+<text x="557" y="456" class="mono" font-size="9" fill="#1b1f24">status</text>
+<text x="680" y="456" text-anchor="end" class="mono" font-size="8" fill="#4a5360">ENUM</text>
+<text x="529" y="470" font-size="7.5" fill="#4a5360">UK</text>
+<text x="557" y="470" class="mono" font-size="9" fill="#1b1f24">reference_no</text>
+<text x="680" y="470" text-anchor="end" class="mono" font-size="8" fill="#4a5360">VARCHAR(32)</text>
+<rect x="521" y="474" width="163" height="14" fill="#f1f5f4"/>
+<text x="557" y="484" class="mono" font-size="9" fill="#1b1f24">reviewed_at</text>
+<text x="680" y="484" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATETIME</text>
+<text x="557" y="498" class="mono" font-size="9" fill="#1b1f24">created_at</text>
+<text x="680" y="498" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATETIME</text>
+<rect x="520" y="537" width="165" height="107" rx="3" fill="#fff" stroke="#0b6e5f" stroke-width="1.1"/>
+<path d="M520 555 V540 Q520 537 523 537 H682 Q685 537 685 540 V555 Z" fill="#0b6e5f"/>
+<text x="602.5" y="549.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">activity_log</text>
+<text x="529" y="565" font-size="7.5" font-weight="700" fill="#0b6e5f">PK</text>
+<text x="557" y="565" class="mono" font-size="9" fill="#1b1f24">id</text>
+<text x="680" y="565" text-anchor="end" class="mono" font-size="8" fill="#4a5360">BIGINT</text>
+<rect x="521" y="569" width="163" height="14" fill="#f1f5f4"/>
+<text x="529" y="579" font-size="7.5" fill="#4a5360">FK</text>
+<text x="557" y="579" class="mono" font-size="9" fill="#1b1f24">group_id</text>
+<text x="680" y="579" text-anchor="end" class="mono" font-size="8" fill="#4a5360">CHAR(36)</text>
+<text x="529" y="593" font-size="7.5" fill="#4a5360">FK</text>
+<text x="557" y="593" class="mono" font-size="9" fill="#1b1f24">actor_id</text>
+<text x="680" y="593" text-anchor="end" class="mono" font-size="8" fill="#4a5360">CHAR(36)</text>
+<rect x="521" y="597" width="163" height="14" fill="#f1f5f4"/>
+<text x="557" y="607" class="mono" font-size="9" fill="#1b1f24">action</text>
+<text x="680" y="607" text-anchor="end" class="mono" font-size="8" fill="#4a5360">ENUM</text>
+<text x="557" y="621" class="mono" font-size="9" fill="#1b1f24">summary</text>
+<text x="680" y="621" text-anchor="end" class="mono" font-size="8" fill="#4a5360">VARCHAR(255)</text>
+<rect x="521" y="625" width="163" height="14" fill="#f1f5f4"/>
+<text x="557" y="635" class="mono" font-size="9" fill="#1b1f24">created_at</text>
+<text x="680" y="635" text-anchor="end" class="mono" font-size="8" fill="#4a5360">DATETIME</text>
 <text x="10" y="542" font-size="9" font-style="italic" fill="#4a5360">No foreign keys</text>
-<rect x="520" y="630" width="165" height="100" rx="3" fill="#fff" stroke="#c9d0d8"/>
-<text x="528" y="645" font-size="9" font-weight="700" fill="#1b1f24">Legend</text>
-<path d="M528 660 H568" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M562 665 L562 655" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M558 665 L558 655" stroke="#4a5360" stroke-width="1.1"/>
-<text x="576" y="663.5" font-size="9" fill="#1b1f24">exactly one</text>
-<path d="M528 677 H568" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M557 677 L568 682" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M557 677 L568 677" stroke="#4a5360" stroke-width="1.1"/>
-<path d="M557 677 L568 672" stroke="#4a5360" stroke-width="1.1"/>
-<circle cx="552.5" cy="677.0" r="3.3" fill="#fff" stroke="#4a5360" stroke-width="1.1"/>
-<text x="576" y="680.5" font-size="9" fill="#1b1f24">zero or many</text>
-<path d="M552 686 H549 V700 H552" fill="none" stroke="#0b6e5f" stroke-width="1.3"/>
-<text x="556" y="692" font-size="7.5" font-weight="700" fill="#0b6e5f">PK</text>
-<text x="556" y="700" font-size="7.5" font-weight="700" fill="#0b6e5f">PK</text>
-<text x="576" y="696.5" font-size="8.5" fill="#1b1f24">one composite primary key</text>
-<text x="528" y="720" font-size="8" fill="#4a5360">PK primary · FK foreign · UK unique key</text>
+<rect x="520" y="672" width="165" height="100" rx="3" fill="#fff" stroke="#c9d0d8"/>
+<text x="528" y="687" font-size="9" font-weight="700" fill="#1b1f24">Legend</text>
+<path d="M528 702 H568" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M562 707 L562 697" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M558 707 L558 697" stroke="#4a5360" stroke-width="1.1"/>
+<text x="576" y="705.5" font-size="9" fill="#1b1f24">exactly one</text>
+<path d="M528 719 H568" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M557 719 L568 724" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M557 719 L568 719" stroke="#4a5360" stroke-width="1.1"/>
+<path d="M557 719 L568 714" stroke="#4a5360" stroke-width="1.1"/>
+<circle cx="552.5" cy="719.0" r="3.3" fill="#fff" stroke="#4a5360" stroke-width="1.1"/>
+<text x="576" y="722.5" font-size="9" fill="#1b1f24">zero or many</text>
+<path d="M552 728 H549 V742 H552" fill="none" stroke="#0b6e5f" stroke-width="1.3"/>
+<text x="556" y="734" font-size="7.5" font-weight="700" fill="#0b6e5f">PK</text>
+<text x="556" y="742" font-size="7.5" font-weight="700" fill="#0b6e5f">PK</text>
+<text x="576" y="738.5" font-size="8.5" fill="#1b1f24">one composite primary key</text>
+<text x="528" y="762" font-size="8" fill="#4a5360">PK primary · FK foreign · UK unique key</text>
 </svg>
     <figcaption>Each line joins a primary key to one foreign key: one end marks exactly one parent row, the other zero or many child rows. <code>users</code> and <code>groups</code> relate many-to-many only through <code>group_members</code>. <code>group_members</code>, <code>expense_shares</code> and <code>rate_limits</code> each have one composite primary key made of two columns. <code>group_events</code> and <code>rate_limits</code> have no foreign keys.</figcaption>
   </figure>
