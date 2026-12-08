@@ -74,6 +74,15 @@ function requireActiveMembers(members: Member[], userIds: string[], field: strin
   }
 }
 
+// Someone who left settled up at zero and can no longer see the group, so nothing that
+// involves them may change, or their balance would move without them knowing.
+function requireNobodyLeft(members: Member[], userIds: string[], what: string): void {
+  const left = members.filter((m) => m.status !== 'active' && userIds.includes(m.userId));
+  if (left.length > 0) {
+    throw conflict(`${left[0]!.name} has left the group, so this ${what} can no longer change.`);
+  }
+}
+
 // Used for both create (no expenseId) and edit, so the two can never drift apart.
 async function saveExpense(
   ctx: Ctx,
@@ -101,6 +110,8 @@ async function saveExpense(
       const existing = await ledger.findExpense(tx, groupId, id);
       if (!existing) throw notFound('Expense');
       requireOwnerOrAdmin(membership, user, [existing.createdBy, existing.paidBy]);
+      const involved = [existing.paidBy, ...(await ledger.shareUserIds(tx, id))];
+      requireNobodyLeft(members, involved, 'expense');
       await ledger.updateExpense(tx, id, input);
     } else {
       id = await ledger.insertExpense(tx, groupId, user.id, input);
@@ -143,6 +154,8 @@ export async function deleteExpense(ctx: Ctx, user: User, groupId: string, expen
     const expense = await ledger.findExpense(tx, groupId, expenseId);
     if (!expense) throw notFound('Expense');
     requireOwnerOrAdmin(membership, user, [expense.createdBy, expense.paidBy]);
+    const involved = [expense.paidBy, ...(await ledger.shareUserIds(tx, expenseId))];
+    requireNobodyLeft(await groups.listMembers(tx, groupId), involved, 'expense');
     await ledger.removeExpense(tx, expenseId);
     await activity.record(tx, {
       groupId,
@@ -288,6 +301,8 @@ export async function deleteSettlement(
     const settlement = await ledger.findSettlement(tx, groupId, settlementId);
     if (!settlement) throw notFound('Payment');
     requireOwnerOrAdmin(membership, user, [settlement.createdBy]);
+    const involved = [settlement.fromUser, settlement.toUser];
+    requireNobodyLeft(await groups.listMembers(tx, groupId), involved, 'payment');
     await ledger.removeSettlement(tx, settlementId);
     await activity.record(tx, {
       groupId,

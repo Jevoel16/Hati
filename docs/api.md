@@ -304,7 +304,7 @@ Lists take `?limit=` (1 to 50, default 20) and `?offset=`; `nextOffset` is `null
 
 Categories: `rent`, `utilities`, `groceries`, `food`, `transport`, `supplies`, `fun`, `other`.
 
-`PUT /groups/:id/expenses/:expenseId` → `204`, same body as `POST`. `DELETE /groups/:id/expenses/:expenseId` → `204`. Both are limited to the person who added it, the payer, or an admin.
+`PUT /groups/:id/expenses/:expenseId` → `204`, same body as `POST`. `DELETE /groups/:id/expenses/:expenseId` → `204`. Both are limited to the person who added it, the payer, or an admin. `409` when the payer or anyone in the split has left the group, since their balance would change without them seeing it.
 
 ## Payments (settlements)
 
@@ -350,7 +350,7 @@ Categories: `rent`, `utilities`, `groceries`, `food`, `transport`, `supplies`, `
 
 `POST /groups/:id/settlements/:settlementId/confirm` and `.../reject` → `204` (the receiver; an admin only once the receiver has left). `403` for anyone else, `409` when the payment is no longer pending.
 
-`DELETE /groups/:id/settlements/:settlementId` → `204` (whoever recorded it, or an admin)
+`DELETE /groups/:id/settlements/:settlementId` → `204` (whoever recorded it, or an admin); `409` when the payer or the receiver has left the group
 
 ## Activity
 

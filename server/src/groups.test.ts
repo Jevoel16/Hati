@@ -300,3 +300,66 @@ describe('groups, expenses and live updates', { skip }, () => {
     assert.equal((await ben.client.get(group())).status, 404);
   });
 });
+
+describe('entries of someone who left', { skip }, () => {
+  it('cannot change, so the balance they left at stays zero', async () => {
+    const app = await startTestApp();
+    try {
+      const [ana, ben] = await Promise.all(
+        ['ana', 'ben'].map((name) => app.signUp(`${name}@example.com`)),
+      );
+      const groupId = (await ana!.client.post('/api/groups', { name: 'Trip' })).body.id;
+      const group = (path = '') => `/api/groups/${groupId}${path}`;
+      const { inviteCode } = (await ana!.client.get(group())).body;
+      await ben!.client.post(`/api/invites/${inviteCode}/join`);
+
+      const lunch = {
+        description: 'Lunch',
+        amountCentavos: 1000,
+        category: 'food',
+        spentOn: '2026-11-01',
+        paidBy: ana!.id,
+        split: { type: 'equal', participants: [ana!.id, ben!.id] },
+      };
+      const expenseId = (await ana!.client.post(group('/expenses'), lunch)).body.id;
+      const paymentId = (
+        await ana!.client.post(group('/settlements'), {
+          fromUser: ben!.id,
+          toUser: ana!.id,
+          amountCentavos: 500,
+          settledOn: '2026-11-02',
+          referenceNo: null,
+        })
+      ).body.id;
+      assert.equal((await ben!.client.request('DELETE', group(`/members/${ben!.id}`))).status, 204);
+
+      const edit = await ana!.client.request('PUT', group(`/expenses/${expenseId}`), {
+        ...lunch,
+        split: { type: 'equal', participants: [ana!.id] },
+      });
+      assert.equal(edit.status, 409);
+      const removeExpense = await ana!.client.request('DELETE', group(`/expenses/${expenseId}`));
+      assert.equal(removeExpense.status, 409);
+      const removePayment = await ana!.client.request('DELETE', group(`/settlements/${paymentId}`));
+      assert.equal(removePayment.status, 409);
+
+      const { balances } = (await ana!.client.get(group('/balances'))).body;
+      const benNet = balances.find((b: { userId: string }) => b.userId === ben!.id).netCentavos;
+      assert.equal(benNet, 0);
+
+      // An expense among the people still here can change as before.
+      const coffee = {
+        ...lunch,
+        description: 'Coffee',
+        split: { type: 'equal', participants: [ana!.id] },
+      };
+      const coffeeId = (await ana!.client.post(group('/expenses'), coffee)).body.id;
+      assert.equal(
+        (await ana!.client.request('DELETE', group(`/expenses/${coffeeId}`))).status,
+        204,
+      );
+    } finally {
+      await app.stop();
+    }
+  });
+});

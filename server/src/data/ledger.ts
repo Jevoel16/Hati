@@ -115,6 +115,14 @@ export async function findExpense(
   return rows[0];
 }
 
+export async function shareUserIds(q: Queryable, expenseId: string): Promise<string[]> {
+  const rows = await q.query<{ userId: string }>(
+    'SELECT user_id AS userId FROM expense_shares WHERE expense_id = ?',
+    [expenseId],
+  );
+  return rows.map((r) => r.userId);
+}
+
 export async function removeExpense(q: Queryable, id: string): Promise<void> {
   await q.query('DELETE FROM expenses WHERE id = ?', [id]);
 }
