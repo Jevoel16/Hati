@@ -240,3 +240,36 @@ export async function removeMember(ctx: Ctx, user: User, groupId: string, target
     });
   });
 }
+
+// Runs inside the account deletion transaction. Each group lets the person go by the same rules
+// as leaving, plus no payment waiting on them, since nobody could see it settle afterwards.
+// A group they are alone in goes with them.
+export async function leaveEveryGroup(q: Queryable, user: User): Promise<void> {
+  for (const { groupId, name } of await groups.activeMemberships(q, user.id)) {
+    const { target, activeCount, isOnlyAdmin } = await requireActiveTarget(q, groupId, user.id);
+    if (activeCount === 1) {
+      await activity.publish(q, groupId, 'group_deleted');
+      await groups.remove(q, groupId);
+      continue;
+    }
+    if (isOnlyAdmin) throw conflict(`Make someone else an admin of ${name} first.`);
+    const pending = await ledger.pendingSettlements(q, groupId);
+    if (pending.some((p) => p.fromUser === user.id || p.toUser === user.id)) {
+      throw conflict(`A payment in ${name} is still waiting to be confirmed or rejected.`);
+    }
+    const { balances } = await groupBalances(q, groupId);
+    if (balances.find((b) => b.userId === user.id)?.netCentavos !== 0) {
+      throw conflict(`Settle up in ${name} first.`);
+    }
+    await groups.updateMember(q, groupId, user.id, {
+      role: 'member',
+      status: transitionMember(target.status, 'leave'),
+    });
+    await activity.record(q, {
+      groupId,
+      actorId: user.id,
+      action: 'member_left',
+      summary: 'deleted their account and left the group',
+    });
+  }
+}

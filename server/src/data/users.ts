@@ -93,6 +93,19 @@ export async function setPassword(
   ]);
 }
 
+export const DELETED_NAME = 'Deleted user';
+
+// Erases everything that identifies the person. The row stays so the group records of other
+// members still add up; their screens show DELETED_NAME instead.
+export async function anonymize(q: Queryable, userId: string, status: AccountStatus) {
+  await q.query(
+    `UPDATE users SET name = ?, email = NULL, username = NULL, password_hash = NULL,
+       google_sub = NULL, github_id = NULL, onboarded_at = NULL, status = ?
+     WHERE id = ?`,
+    [DELETED_NAME, status, userId],
+  );
+}
+
 // Keeps the first time, so finishing a replayed tour does not move it.
 export async function markOnboarded(q: Queryable, userId: string): Promise<void> {
   await q.query(

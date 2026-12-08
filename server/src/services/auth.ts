@@ -7,6 +7,7 @@ import type { SessionWithUser } from '../data/sessions.js';
 import * as users from '../data/users.js';
 import { transitionAccount } from '../domain/machines.js';
 import { AppError, badRequest, conflict, setupRequired, unauthorized } from '../errors.js';
+import { leaveEveryGroup } from './groups.js';
 import type { Profile } from './oauth.js';
 
 export const TOKEN_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
@@ -113,6 +114,8 @@ export async function completeSetup(
   if (!user) throw unauthorized();
   try {
     switch (user.status) {
+      case 'deleted':
+        throw unauthorized();
       case 'active':
         throw conflict('Your account is already set up.');
       case 'username_pending':
@@ -146,6 +149,23 @@ export async function markOnboarded(ctx: Ctx, user: users.User): Promise<void> {
   await users.markOnboarded(ctx.db, user.id);
 }
 
+// Only a fresh Google or GitHub sign-in may skip the current password, so a session left
+// open on a shared computer cannot be used to take over or delete the account.
+async function requireProof(auth: SessionWithUser, user: users.UserWithHash, password?: string) {
+  if (auth.recentOAuth) return;
+  if (!password) {
+    throw badRequest(
+      `Enter your current password. Forgot it? Sign in again with Google or GitHub, then try again within ${sessions.RECENT_OAUTH_MINUTES} minutes.`,
+      { currentPassword: 'Enter your current password.' },
+    );
+  }
+  if (!(await bcrypt.compare(password, user.passwordHash ?? ''))) {
+    throw badRequest('Check the password.', {
+      currentPassword: 'That is not your current password.',
+    });
+  }
+}
+
 // Changes the password of a set-up account.
 export async function setPassword(
   ctx: Ctx,
@@ -157,27 +177,30 @@ export async function setPassword(
   if (user.status !== 'active') throw setupRequired();
   checkPasswordBytes(input.password);
 
-  // Only a fresh Google or GitHub sign-in may skip the current password, so a session left
-  // open on a shared computer cannot be used to take over the account.
-  if (!auth.recentOAuth) {
-    if (!input.currentPassword) {
-      throw badRequest(
-        `Enter your current password. Forgot it? Sign in again with Google or GitHub, then change it within ${sessions.RECENT_OAUTH_MINUTES} minutes.`,
-        { currentPassword: 'Enter your current password.' },
-      );
-    }
-    const matches = await bcrypt.compare(input.currentPassword, user.passwordHash ?? '');
-    if (!matches) {
-      throw badRequest('Check the password.', {
-        currentPassword: 'That is not your current password.',
-      });
-    }
-  }
+  await requireProof(auth, user, input.currentPassword);
   const nextStatus = transitionAccount(user.status, 'password_changed');
   const passwordHash = await bcrypt.hash(input.password, ctx.hashCost);
   return rotateSessions(ctx, auth, (tx) =>
     users.setPassword(tx, user.id, passwordHash, nextStatus),
   );
+}
+
+// Leaves every group, then erases the account. Nothing changes unless all of it can.
+export async function deleteAccount(
+  ctx: Ctx,
+  auth: SessionWithUser,
+  input: { currentPassword?: string },
+): Promise<void> {
+  const user = await users.findById(ctx.db, auth.user.id);
+  if (!user) throw unauthorized();
+  await requireProof(auth, user, input.currentPassword);
+  const status = transitionAccount(user.status, 'deleted');
+  await ctx.db.transaction(async (tx) => {
+    await leaveEveryGroup(tx, user);
+    await users.removeAllPaymentQrs(tx, user.id);
+    await sessions.removeAllForUser(tx, user.id);
+    await users.anonymize(tx, user.id, status);
+  });
 }
 
 export const signOut = (ctx: Ctx, sessionId: string) => sessions.remove(ctx.db, sessionId);

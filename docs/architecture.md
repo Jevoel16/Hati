@@ -131,7 +131,7 @@ flowchart LR
 
 ## Data model
 
-From `server/migrations/` (001 creates the tables, 002 adds usernames, 003 adds a payment QR, 004 moves it to `payment_qrs` so a member can save several).
+From `server/migrations/` (001 creates the tables, 002 adds usernames, 003 adds a payment QR, 004 moves it to `payment_qrs` so a member can save several, 009 lets a deleted account keep its row with the personal data erased).
 
 ```mermaid
 erDiagram
@@ -151,7 +151,7 @@ erDiagram
     char36 id PK
     varchar email UK
     varchar username UK
-    enum status "password_pending, username_pending, active"
+    enum status "password_pending, username_pending, active, deleted"
   }
   groups {
     char36 id PK

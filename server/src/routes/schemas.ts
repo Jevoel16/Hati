@@ -37,6 +37,8 @@ export const password = z.object({
   currentPassword: z.string().max(200).optional(),
 });
 
+export const deleteAccount = z.object({ currentPassword: z.string().max(200).optional() });
+
 const currency = z.enum(CURRENCIES, `Pick one of ${CURRENCIES.join(', ')}.`);
 export const groupName = z.object({ name: z.string().trim().min(1).max(60) });
 export const newGroup = groupName.extend({ currency: currency.default('PHP') });

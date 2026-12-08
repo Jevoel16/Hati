@@ -1,6 +1,7 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { TextField } from '../components/Field.tsx';
+import { Dialog } from '../components/Dialog.tsx';
+import { PasswordField, TextField } from '../components/Field.tsx';
 import { PasswordForm } from '../components/PasswordForm.tsx';
 import { useReplayTour } from '../components/Tour.tsx';
 import { fieldError, FormError, RemoteView, SubmitButton } from '../components/States.tsx';
@@ -212,7 +213,70 @@ export function Account() {
           </button>
         </div>
       </section>
+      <DeleteAccount askCurrent={!viaOAuth} />
     </div>
+  );
+}
+
+function DeleteAccount({ askCurrent }: { askCurrent: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [submission, run] = useSubmission();
+  const [current, setCurrent] = useState('');
+
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    const deleted = await run(() =>
+      api('DELETE', '/auth/account', { currentPassword: askCurrent ? current : undefined }),
+    );
+    // A full load, so nothing of the old session stays in memory.
+    if (deleted) window.location.assign('/');
+  };
+
+  return (
+    <section className="stack stack--sm" aria-labelledby="delete-heading">
+      <h2 id="delete-heading">Delete account</h2>
+      <p className="muted">
+        Your email, username, password and payment QRs are erased. Groups keep their expenses and
+        payments, with your name shown as Deleted user.
+      </p>
+      <div>
+        <button type="button" className="button button--danger" onClick={() => setOpen(true)}>
+          Delete account
+        </button>
+      </div>
+      {open && (
+        <Dialog title="Delete your account?" onClose={() => setOpen(false)}>
+          <form className="stack" onSubmit={(event) => void onSubmit(event)} noValidate>
+            <p>
+              You leave every group, and a group with only you in it is deleted. Settle up and
+              finish any payment waiting to be confirmed first. This can't be undone.
+            </p>
+            {askCurrent && (
+              <PasswordField
+                label="Current password"
+                autoComplete="current-password"
+                value={current}
+                onChange={(e) => setCurrent(e.target.value)}
+                error={fieldError(submission, 'currentPassword')}
+              />
+            )}
+            <FormError state={submission} />
+            <div className="dialog-actions">
+              <button type="button" className="button button--quiet" onClick={() => setOpen(false)}>
+                Cancel
+              </button>
+              <SubmitButton
+                state={submission}
+                className="button button--danger"
+                busyLabel="Deleting…"
+              >
+                Delete my account
+              </SubmitButton>
+            </div>
+          </form>
+        </Dialog>
+      )}
+    </section>
   );
 }
 

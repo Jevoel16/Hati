@@ -93,6 +93,12 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 
 `POST /auth/sign-out` → `204`, with `Clear-Site-Data: "cache", "cookies"`
 
+`DELETE /auth/account` → `204`, with the same `Clear-Site-Data` as sign-out. Leaves every group (deleting any group with only you in it) and erases the email, username, password, linked Google and GitHub ids, payment QRs and sessions. The user row stays as `Deleted user` with status `deleted`, so the other members' records still add up. `currentPassword` is needed unless the session signed in with Google or GitHub in the last 10 minutes. `409` when you are the only admin of a group with other members, have a non-zero balance, or have a payment still waiting to be confirmed or rejected; the message names the group, and nothing is changed.
+
+```json
+{ "currentPassword": "correct-horse-battery" }
+```
+
 `GET /auth/payment-qrs` lists your saved payment QRs, oldest first, with the payee name read from each. The QR text itself is not returned.
 
 ```json

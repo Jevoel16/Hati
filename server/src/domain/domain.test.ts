@@ -256,6 +256,9 @@ describe('state machines', () => {
     assert.equal(transitionAccount('password_pending', 'setup_completed'), 'active');
     assert.equal(transitionAccount('username_pending', 'username_set'), 'active');
     assert.equal(transitionAccount('active', 'password_changed'), 'active');
+    for (const state of ['password_pending', 'username_pending', 'active'] as const) {
+      assert.equal(transitionAccount(state, 'deleted'), 'deleted');
+    }
   });
 
   it('account: rejects events that do not belong to the state', () => {
@@ -263,6 +266,8 @@ describe('state machines', () => {
     assert.throws(() => transitionAccount('active', 'username_set'), TransitionError);
     assert.throws(() => transitionAccount('username_pending', 'setup_completed'), TransitionError);
     assert.throws(() => transitionAccount('password_pending', 'password_changed'), TransitionError);
+    assert.throws(() => transitionAccount('deleted', 'setup_completed'), TransitionError);
+    assert.throws(() => transitionAccount('deleted', 'deleted'), TransitionError);
   });
 
   it('member: leave, remove and rejoin', () => {

@@ -90,12 +90,21 @@ export function authRoutes(ctx: Ctx): Router {
     res.status(204).end();
   });
 
-  router.post('/sign-out', async (_req, res) => {
-    await auth.signOut(ctx, currentAuth(res).sessionId);
+  // Also drops the HTTP cache. Storage is kept: it only holds the theme choice.
+  const endSession = (res: Response) => {
     res.clearCookie(sessionCookieName(config), sessionCookieBase(config));
-    // Also drops the HTTP cache. Storage is kept: it only holds the theme choice.
     res.set('Clear-Site-Data', '"cache", "cookies"');
     res.status(204).end();
+  };
+
+  router.post('/sign-out', async (_req, res) => {
+    await auth.signOut(ctx, currentAuth(res).sessionId);
+    endSession(res);
+  });
+
+  router.delete('/account', limit, async (req, res) => {
+    await auth.deleteAccount(ctx, currentAuth(res), schemas.deleteAccount.parse(req.body ?? {}));
+    endSession(res);
   });
 
   router.get('/:provider/start', limit, (req, res) => {

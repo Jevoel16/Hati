@@ -12,8 +12,9 @@ Every machine has one status field, one transition function and tests for each a
 | `password_pending` | `setup_completed`  | `active`   |
 | `username_pending` | `username_set`     | `active`   |
 | `active`           | `password_changed` | `active`   |
+| any but `deleted`  | `deleted`          | `deleted`  |
 
-A new Google or GitHub account starts in `password_pending` and finishes setup with a username and a password together. Accounts made before usernames existed were moved to `username_pending` by migration 002 and only choose a username. Until an account is `active` it can only read its profile, finish setup (`POST /auth/setup`) and sign out; every other route returns `403 setup_required` (`requireActive`).
+A new Google or GitHub account starts in `password_pending` and finishes setup with a username and a password together. Accounts made before usernames existed were moved to `username_pending` by migration 002 and only choose a username. `deleted` is final: the row is kept with its personal data erased (`DELETE /auth/account`), so the account can never sign in again. Until an account is `active` it can only read its profile, finish setup (`POST /auth/setup`) and sign out; every other route returns `403 setup_required` (`requireActive`).
 
 ## Group membership
 

@@ -78,6 +78,18 @@ export async function listForUser(q: Queryable, userId: string): Promise<GroupLi
   );
 }
 
+// Every group someone is still in, without the paging or balances listForUser adds.
+export async function activeMemberships(
+  q: Queryable,
+  userId: string,
+): Promise<{ groupId: string; name: string }[]> {
+  return q.query(
+    `SELECT g.id AS groupId, g.name FROM ${GROUPS} g
+     JOIN group_members m ON m.group_id = g.id AND m.user_id = ? AND m.status = 'active'`,
+    [userId],
+  );
+}
+
 export async function rename(q: Queryable, id: string, name: string): Promise<void> {
   await q.query(`UPDATE ${GROUPS} SET name = ? WHERE id = ?`, [name, id]);
 }

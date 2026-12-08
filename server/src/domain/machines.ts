@@ -4,14 +4,16 @@ export const ACCOUNT_STATUS = Object.freeze({
   passwordPending: 'password_pending',
   usernamePending: 'username_pending',
   active: 'active',
+  deleted: 'deleted',
 } as const);
 export type AccountStatus = (typeof ACCOUNT_STATUS)[keyof typeof ACCOUNT_STATUS];
-export type AccountEvent = 'setup_completed' | 'username_set' | 'password_changed';
+export type AccountEvent = 'setup_completed' | 'username_set' | 'password_changed' | 'deleted';
 
 const accountTransitions: Record<AccountStatus, Partial<Record<AccountEvent, AccountStatus>>> = {
-  password_pending: { setup_completed: 'active' },
-  username_pending: { username_set: 'active' },
-  active: { password_changed: 'active' },
+  password_pending: { setup_completed: 'active', deleted: 'deleted' },
+  username_pending: { username_set: 'active', deleted: 'deleted' },
+  active: { password_changed: 'active', deleted: 'deleted' },
+  deleted: {},
 };
 
 export const MEMBER_STATUS = Object.freeze({ active: 'active', left: 'left' } as const);
