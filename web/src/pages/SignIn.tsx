@@ -38,65 +38,80 @@ export default function SignIn() {
   };
 
   return (
-    <main id="main" className="page auth stack">
-      <div className="auth-top">
-        <Link to="/" className="wordmark" reloadDocument>
-          <Wordmark />
-        </Link>
-        <ThemeToggle />
-      </div>
-      <h1>Sign in</h1>
-      {params.get('error') === 'oauth' && (
-        <p className="form-error" role="alert">
-          That sign-in did not go through. Try again, or use another method.
-        </p>
-      )}
-
-      <RemoteView state={providers} onRetry={reloadProviders} skeleton={<Skeleton rows={2} />}>
-        {(available) => (
-          <div className="stack">
-            {available.google && (
-              <a className="button button--quiet" href={`/api/auth/google/start?next=${next}`}>
-                <GoogleIcon />
-                Continue with Google
-              </a>
-            )}
-            {available.github && (
-              <a className="button button--quiet" href={`/api/auth/github/start?next=${next}`}>
-                <GitHubIcon />
-                Continue with GitHub
-              </a>
-            )}
-            {(available.google || available.github) && (
-              <p className="muted">New here? Either button creates your account.</p>
-            )}
-
-            <p className="divider">or use your password</p>
-            <form className="stack" onSubmit={onSubmit} noValidate>
-              <TextField
-                label="Email"
-                type="email"
-                autoComplete="username"
-                spellCheck={false}
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <PasswordField
-                label="Password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <FormError state={submission} />
-              <SubmitButton state={submission} busyLabel="Signing in…">
-                Sign in
-              </SubmitButton>
-            </form>
-          </div>
+    <>
+      <main id="main" className="page auth stack">
+        <div className="auth-top">
+          <Link to="/" className="wordmark" reloadDocument>
+            <Wordmark />
+          </Link>
+          <ThemeToggle />
+        </div>
+        <h1>Sign in</h1>
+        {params.get('error') === 'oauth' && (
+          <p className="form-error" role="alert">
+            That sign-in did not go through. Try again, or use another method.
+          </p>
         )}
-      </RemoteView>
-    </main>
+
+        <RemoteView state={providers} onRetry={reloadProviders} skeleton={<Skeleton rows={2} />}>
+          {(available) => (
+            <div className="stack">
+              {available.google && (
+                <a className="button button--quiet" href={`/api/auth/google/start?next=${next}`}>
+                  <GoogleIcon />
+                  Continue with Google
+                </a>
+              )}
+              {available.github && (
+                <a className="button button--quiet" href={`/api/auth/github/start?next=${next}`}>
+                  <GitHubIcon />
+                  Continue with GitHub
+                </a>
+              )}
+              {(available.google || available.github) && (
+                <p className="muted">New here? Either button creates your account.</p>
+              )}
+
+              <p className="divider">or use your password</p>
+              <form className="stack" onSubmit={onSubmit} noValidate>
+                <TextField
+                  label="Email"
+                  type="email"
+                  autoComplete="username"
+                  spellCheck={false}
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <PasswordField
+                  label="Password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <FormError state={submission} />
+                <SubmitButton state={submission} busyLabel="Signing in…">
+                  Sign in
+                </SubmitButton>
+              </form>
+            </div>
+          )}
+        </RemoteView>
+      </main>
+      {/* Plain links: these are static pages outside the app's router. */}
+      <footer className="page site-footer">
+        <nav className="footer-nav" aria-label="About Hati">
+          <a href="/how-it-works">How it works</a>
+          <a href="/features">Features</a>
+          <a href="/faq">Questions</a>
+          <a href="/accessibility">Accessibility</a>
+        </nav>
+        <p>
+          Built by <a href="https://github.com/Jevoel16">Sprucetrap</a>. Source-available under the{' '}
+          <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>.
+        </p>
+      </footer>
+    </>
   );
 }
