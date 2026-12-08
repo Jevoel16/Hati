@@ -26,10 +26,11 @@ export async function create(q: Queryable, userId: string, method: AuthMethod): 
 }
 
 // Finds a live session and slides its idle expiry, at most once an hour to save writes.
+// slid says it just did, so the caller can renew the cookie too.
 export async function findAndTouch(
   q: Queryable,
   sessionId: string,
-): Promise<SessionWithUser | undefined> {
+): Promise<(SessionWithUser & { slid: boolean }) | undefined> {
   const rows = await q.query<{
     authMethod: AuthMethod;
     recentOAuth: number;
@@ -63,6 +64,7 @@ export async function findAndTouch(
   }
   return {
     sessionId,
+    slid: Boolean(row.stale),
     authMethod: row.authMethod,
     recentOAuth: Boolean(row.recentOAuth),
     user: {

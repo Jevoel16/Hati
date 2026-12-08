@@ -128,6 +128,21 @@ describe('auth', { skip }, () => {
     assert.equal((await first.get('/api/auth/me')).body, null);
   });
 
+  it('renews the cookie when an active session slides, so it does not end after 30 days', async () => {
+    const { client: c, id } = await app.signUp('slide@example.com');
+    const quiet = await c.get('/api/auth/me');
+    assert.equal(quiet.headers.getSetCookie().length, 0);
+
+    await app.ctx.db.query(
+      'UPDATE sessions SET last_seen_at = UTC_TIMESTAMP(3) - INTERVAL 2 HOUR WHERE user_id = ?',
+      [id],
+    );
+    const slid = await c.get('/api/auth/me');
+    const [cookie] = slid.headers.getSetCookie();
+    assert.match(cookie ?? '', /^hati_session=.+Max-Age=2592000/);
+    assert.equal((await c.get('/api/auth/me')).body.user.id, id);
+  });
+
   it('skips the current password only right after a Google or GitHub sign-in', async () => {
     const { client: c, id } = await app.signUp('reset@example.com');
     assert.equal((await c.get('/api/auth/me')).body.recentOAuth, true);

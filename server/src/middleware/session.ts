@@ -3,7 +3,7 @@ import type { Config } from '../config.js';
 import type { Ctx } from '../context.js';
 import type { SessionWithUser } from '../data/sessions.js';
 import { setupRequired, unauthorized } from '../errors.js';
-import { resolveSession, TOKEN_MAX_AGE_SECONDS } from '../services/auth.js';
+import { resolveSession, signSessionToken, TOKEN_MAX_AGE_SECONDS } from '../services/auth.js';
 
 // __Host- makes the browser accept the cookie only from this exact host, over HTTPS, for
 // every path. It needs Secure, so local http development keeps the plain name.
@@ -27,7 +27,17 @@ export const sessionCookieOptions = (config: Config): CookieOptions => ({
 export const loadSession =
   (ctx: Ctx): RequestHandler =>
   async (req, res, next) => {
-    res.locals.auth = await resolveSession(ctx, req.cookies?.[sessionCookieName(ctx.config)]);
+    const auth = await resolveSession(ctx, req.cookies?.[sessionCookieName(ctx.config)]);
+    // The cookie and its token have a fixed lifetime, so they are renewed whenever the
+    // session's idle expiry slides; otherwise an active user would be signed out after 30 days.
+    if (auth?.slid) {
+      res.cookie(
+        sessionCookieName(ctx.config),
+        signSessionToken(auth.sessionId, ctx.config.jwtSecret),
+        sessionCookieOptions(ctx.config),
+      );
+    }
+    res.locals.auth = auth;
     next();
   };
 
