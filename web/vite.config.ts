@@ -8,7 +8,7 @@ const siteUrl = (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, 
 // The same paths vercel.json rewrites to the app shell in production.
 const APP_ROUTES = /^\/(sign-in|groups|join|account)(\/|$)/;
 // Static pages linked from the landing page's footer, each built to <name>/index.html.
-const PAGES = ['how-it-works', 'features', 'faq', 'accessibility'];
+const PAGES = ['how-it-works', 'features', 'faq', 'accessibility', 'privacy'];
 
 // Dev: serve the app shell for app routes. Build: fill in the site URL and write the
 // crawler files, so they never go stale against the real domain.
@@ -36,7 +36,7 @@ const site = (): Plugin => ({
     );
     emit(
       'llms.txt',
-      `# Hati\n\n> A shared expense splitter with live balances for housemates, project groups and trips.\n\nHati records who paid for what in a group, works out each member's balance to the centavo, and shows the fewest payments needed to settle up. Balances update live for everyone viewing the group. It keeps records only and never moves money.\n\n- [Home](${siteUrl}/): what Hati does\n- [How it works](${siteUrl}/how-it-works): six steps from signing in to settling up\n- [Features](${siteUrl}/features): live balances, exact splits, payment QRs and the summary\n- [Questions](${siteUrl}/faq): money, the name and the cost\n- [Accessibility](${siteUrl}/accessibility): the WCAG 2.2 AA target, known gaps and how to report a problem\n- [Sign in](${siteUrl}/sign-in): Google, GitHub or password sign-in\n`,
+      `# Hati\n\n> A shared expense splitter with live balances for housemates, project groups and trips.\n\nHati records who paid for what in a group, works out each member's balance to the centavo, and shows the fewest payments needed to settle up. Balances update live for everyone viewing the group. It keeps records only and never moves money.\n\n- [Home](${siteUrl}/): what Hati does\n- [How it works](${siteUrl}/how-it-works): six steps from signing in to settling up\n- [Features](${siteUrl}/features): live balances, exact splits, payment QRs and the summary\n- [Questions](${siteUrl}/faq): money, the name and the cost\n- [Accessibility](${siteUrl}/accessibility): the WCAG 2.2 AA target, known gaps and how to report a problem\n- [Privacy](${siteUrl}/privacy): what is stored, who sees it, how long it is kept and deleting your account\n- [Sign in](${siteUrl}/sign-in): Google, GitHub or password sign-in\n`,
     );
   },
 });

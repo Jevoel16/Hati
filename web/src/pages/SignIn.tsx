@@ -106,6 +106,7 @@ export default function SignIn() {
           <a href="/features">Features</a>
           <a href="/faq">Questions</a>
           <a href="/accessibility">Accessibility</a>
+          <a href="/privacy">Privacy</a>
         </nav>
         <p>
           Built by <a href="https://github.com/Jevoel16">Sprucetrap</a>. Source-available under the{' '}
