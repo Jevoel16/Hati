@@ -58,7 +58,7 @@ Hati (Filipino for "to split") is for housemates, project groups and friends who
 - Sign-in with Google or GitHub; the first sign-in asks for a username and a password, and every password field has a Show button
 - A short guided tour for first-time users (start a group, add an expense, read balances, settle up) that can be skipped or replayed from the account page
 - A layout that uses the full width on desktop and phones, a system, light or dark theme switch and full keyboard access
-- Landing page with How it works, Features and Questions pages linked from its footer
+- Landing page with How it works, Features, Questions and Accessibility pages linked from its footer
 
 ## Tech Stack
 

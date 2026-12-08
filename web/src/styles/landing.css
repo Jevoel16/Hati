@@ -513,28 +513,38 @@ figcaption {
   color: var(--muted);
 }
 
-/* Questions: question on the left, answer on the right, rows split by a hairline. */
-.faq > div {
+/* FAQ and accessibility rows: label left, text right, split by a hairline. */
+:is(.faq > div, .statement > section) {
   display: grid;
   gap: var(--s3) var(--s7);
   padding-block: var(--s5);
   border-top: 1px solid var(--line);
 }
-.faq > div:last-child {
+:is(.faq > div, .statement > section):last-child {
   border-bottom: 1px solid var(--line);
 }
-.faq dt {
+:is(.faq dt, .statement h2) {
+  margin: 0;
   font-family: var(--font-display);
   font-size-adjust: var(--font-display-x);
   font-size: var(--t-xl);
   line-height: 1.15;
   text-wrap: balance;
 }
-.faq dd {
+:is(.faq dd, .statement section > div) {
   display: grid;
   gap: var(--s4);
   margin: 0;
   max-width: var(--measure);
+}
+.statement ul {
+  display: grid;
+  gap: var(--s2);
+  padding-left: 1.25em;
+  list-style: disc;
+}
+.statement li::marker {
+  color: var(--accent);
 }
 .entry {
   display: flex;
@@ -571,7 +581,7 @@ figcaption {
   .feature--main {
     grid-column: 1 / -1;
   }
-  .faq > div {
+  :is(.faq > div, .statement > section) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }
@@ -591,7 +601,7 @@ figcaption {
   gap: var(--s6);
   justify-items: start;
 }
-.detail > :is(ol, dl, .features, .features-plain) {
+.detail > :is(ol, dl, .features, .features-plain, .statement) {
   width: 100%;
 }
 .intro-actions {
