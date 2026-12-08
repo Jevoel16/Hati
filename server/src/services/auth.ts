@@ -157,9 +157,16 @@ export async function setPassword(
   if (user.status !== 'active') throw setupRequired();
   checkPasswordBytes(input.password);
 
-  // A session that just came back from Google or GitHub may reset a forgotten password.
-  if (auth.authMethod !== 'oauth') {
-    const matches = await bcrypt.compare(input.currentPassword ?? '', user.passwordHash ?? '');
+  // Only a fresh Google or GitHub sign-in may skip the current password, so a session left
+  // open on a shared computer cannot be used to take over the account.
+  if (!auth.recentOAuth) {
+    if (!input.currentPassword) {
+      throw badRequest(
+        `Enter your current password. Forgot it? Sign in again with Google or GitHub, then change it within ${sessions.RECENT_OAUTH_MINUTES} minutes.`,
+        { currentPassword: 'Enter your current password.' },
+      );
+    }
+    const matches = await bcrypt.compare(input.currentPassword, user.passwordHash ?? '');
     if (!matches) {
       throw badRequest('Check the password.', {
         currentPassword: 'That is not your current password.',

@@ -64,9 +64,12 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
     "status": "active",
     "onboarded": true
   },
-  "authMethod": "oauth"
+  "authMethod": "oauth",
+  "recentOAuth": false
 }
 ```
+
+`recentOAuth` is `true` for 10 minutes after a Google or GitHub sign-in, while the password can be changed without the current one.
 
 `POST /auth/sign-in` → `204`
 
@@ -80,7 +83,7 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 { "username": "ana", "password": "correct-horse-battery" }
 ```
 
-`POST /auth/password` → `204`. Changes the password of a set-up account (`currentPassword` is needed unless the session came from Google or GitHub).
+`POST /auth/password` → `204`. Changes the password of a set-up account (`currentPassword` is needed unless the session signed in with Google or GitHub in the last 10 minutes).
 
 ```json
 { "password": "a-new-long-password", "currentPassword": "correct-horse-battery" }

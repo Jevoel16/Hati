@@ -128,6 +128,29 @@ describe('auth', { skip }, () => {
     assert.equal((await first.get('/api/auth/me')).body, null);
   });
 
+  it('skips the current password only right after a Google or GitHub sign-in', async () => {
+    const { client: c, id } = await app.signUp('reset@example.com');
+    assert.equal((await c.get('/api/auth/me')).body.recentOAuth, true);
+    const fresh = await c.post('/api/auth/password', { password: 'fresh-oauth-password' });
+    assert.equal(fresh.status, 204);
+
+    // The same OAuth session, an hour later.
+    await app.ctx.db.query(
+      'UPDATE sessions SET created_at = UTC_TIMESTAMP(3) - INTERVAL 1 HOUR WHERE user_id = ?',
+      [id],
+    );
+    assert.equal((await c.get('/api/auth/me')).body.recentOAuth, false);
+    const stale = await c.post('/api/auth/password', { password: 'stale-oauth-password' });
+    assert.equal(stale.status, 400);
+    assert.ok(stale.body.error.fields.currentPassword);
+
+    const withCurrent = await c.post('/api/auth/password', {
+      password: 'stale-oauth-password',
+      currentPassword: 'fresh-oauth-password',
+    });
+    assert.equal(withCurrent.status, 204);
+  });
+
   it('refuses an OAuth account whose email is not verified', async () => {
     const c = app.client();
     const callback = await app.oauthSignIn(c, 'unverified@example.com');

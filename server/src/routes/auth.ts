@@ -47,7 +47,9 @@ export function authRoutes(ctx: Ctx): Router {
   // Answers null instead of 401 when signed out, so a first visit logs no error in the console.
   router.get('/me', (_req, res) => {
     const auth = res.locals.auth as SessionWithUser | undefined;
-    res.json(auth ? { user: auth.user, authMethod: auth.authMethod } : null);
+    res.json(
+      auth ? { user: auth.user, authMethod: auth.authMethod, recentOAuth: auth.recentOAuth } : null,
+    );
   });
 
   router.post('/sign-in', limit, async (req, res) => {

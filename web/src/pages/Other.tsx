@@ -172,7 +172,7 @@ export function Account() {
   const [saved, setSaved] = useState(false);
   const replayTour = useReplayTour();
   // Someone who just came back from Google or GitHub may reset a forgotten password.
-  const viaOAuth = state.status === 'success' && state.data?.authMethod === 'oauth';
+  const viaOAuth = state.status === 'success' && state.data?.recentOAuth === true;
 
   return (
     <div className="stack stack--lg narrow">
@@ -184,6 +184,12 @@ export function Account() {
       <section className="stack" aria-labelledby="password-heading">
         <h2 id="password-heading">Change password</h2>
         <>
+          {!viaOAuth && (
+            <p className="muted">
+              Forgot it? Sign out, sign in again with Google or GitHub, and change it here within 10
+              minutes.
+            </p>
+          )}
           <PasswordForm
             askCurrent={!viaOAuth}
             submitLabel="Change password"

@@ -3,9 +3,17 @@ import type { Queryable } from '../db.js';
 import type { User } from './users.js';
 
 export type AuthMethod = 'oauth' | 'password';
-export type SessionWithUser = { sessionId: string; authMethod: AuthMethod; user: User };
+// recentOAuth: signed in with Google or GitHub in the last few minutes, which is proof enough
+// to reset a forgotten password.
+export type SessionWithUser = {
+  sessionId: string;
+  authMethod: AuthMethod;
+  recentOAuth: boolean;
+  user: User;
+};
 
 export const SESSION_IDLE_DAYS = 7;
+export const RECENT_OAUTH_MINUTES = 10;
 
 export async function create(q: Queryable, userId: string, method: AuthMethod): Promise<string> {
   const id = randomUUID();
@@ -24,6 +32,7 @@ export async function findAndTouch(
 ): Promise<SessionWithUser | undefined> {
   const rows = await q.query<{
     authMethod: AuthMethod;
+    recentOAuth: number;
     stale: number;
     id: string;
     name: string;
@@ -33,12 +42,14 @@ export async function findAndTouch(
     onboarded: number;
   }>(
     `SELECT s.auth_method AS authMethod,
+            s.auth_method = 'oauth' AND s.created_at > UTC_TIMESTAMP(3) - INTERVAL ? MINUTE
+              AS recentOAuth,
             s.last_seen_at < UTC_TIMESTAMP(3) - INTERVAL 1 HOUR AS stale,
             u.id, u.name, u.username, u.email, u.status,
             u.onboarded_at IS NOT NULL AS onboarded
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.id = ? AND s.expires_at > UTC_TIMESTAMP(3)`,
-    [sessionId],
+    [RECENT_OAUTH_MINUTES, sessionId],
   );
   const row = rows[0];
   if (!row) return undefined;
@@ -53,6 +64,7 @@ export async function findAndTouch(
   return {
     sessionId,
     authMethod: row.authMethod,
+    recentOAuth: Boolean(row.recentOAuth),
     user: {
       id: row.id,
       name: row.name,
