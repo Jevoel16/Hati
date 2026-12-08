@@ -78,7 +78,7 @@ export function Layout() {
           Skip to content
         </a>
         <header className="shell-header">
-          <Link to="/groups" className="wordmark" aria-label="Hati">
+          <Link to="/groups" className="wordmark">
             <Wordmark />
           </Link>
           <nav aria-label="Account">

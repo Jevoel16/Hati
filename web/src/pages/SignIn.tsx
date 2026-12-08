@@ -40,7 +40,7 @@ export default function SignIn() {
   return (
     <main id="main" className="page auth stack">
       <div className="auth-top">
-        <Link to="/" className="wordmark" aria-label="Hati" reloadDocument>
+        <Link to="/" className="wordmark" reloadDocument>
           <Wordmark />
         </Link>
         <ThemeToggle />

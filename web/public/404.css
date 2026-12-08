@@ -81,6 +81,14 @@ p {
   display: inline-flex;
   align-items: baseline;
 }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .wordmark-h {
   height: 0.75em;
   width: auto;
