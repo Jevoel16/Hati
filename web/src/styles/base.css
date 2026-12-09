@@ -252,8 +252,24 @@ a {
   stroke-linejoin: round;
 }
 
+/* A page shorter than the window still puts its footer at the bottom edge. */
+body,
+#root,
+#root > .page {
+  display: flex;
+  flex-direction: column;
+}
+body {
+  min-height: 100dvh;
+}
+#root,
+#root > .page {
+  flex: 1 0 auto;
+}
+
 /* Quiet on purpose: the links and the credit share one line and wrap on narrow screens. */
 .site-footer {
+  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

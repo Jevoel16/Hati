@@ -58,6 +58,15 @@ body {
   color: var(--ink);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
+  /* The footer sits at the bottom edge even though the page is short. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+main,
+.site-footer {
+  box-sizing: border-box;
+  width: 100%;
 }
 main {
   display: grid;
@@ -125,6 +134,7 @@ p {
   outline-offset: 2px;
 }
 .site-footer {
+  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
