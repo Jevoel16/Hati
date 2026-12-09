@@ -47,6 +47,11 @@
     --on-accent: #04211b;
   }
 }
+/* Short pages keep the scrollbar's space too, so the centred layout never shifts. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: var(--bg);
