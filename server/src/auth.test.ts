@@ -199,6 +199,20 @@ describe('auth', { skip }, () => {
     assert.equal(evil.location, '/groups');
   });
 
+  it('rejects protected routes without a session, or with a forged one', async () => {
+    const anonymous = app.client();
+    assert.equal((await anonymous.get('/api/auth/me')).body, null);
+    const list = await anonymous.get('/api/groups');
+    assert.equal(list.status, 401);
+    assert.equal(list.body.error.code, 'unauthorized');
+    assert.equal((await anonymous.post('/api/groups', { name: 'x' })).status, 401);
+
+    const forged = await fetch(`${app.baseUrl}/api/groups`, {
+      headers: { cookie: 'hati_session=not-a-real-token' },
+    });
+    assert.equal(forged.status, 401);
+  });
+
   it('blocks a write sent from another site', async () => {
     const c = app.client();
     await c.post('/api/auth/sign-in', { email: 'ana@example.com', password: PASSWORD });

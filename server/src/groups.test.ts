@@ -145,6 +145,43 @@ describe('groups, expenses and live updates', { skip }, () => {
     assert.deepEqual([await netOf(ana), await netOf(ben), await netOf(cara)], [-200, 1100, -900]);
   });
 
+  it('reads back an expense, edits it, and deleting it undoes its balance', async () => {
+    const before = [await netOf(ana), await netOf(ben), await netOf(cara)];
+    const find = async (id: string) => {
+      const { items } = (await ana.client.get(group('/expenses'))).body;
+      return items.find((e: { id: string }) => e.id === id);
+    };
+
+    const created = await cara.client.post(
+      group('/expenses'),
+      expense({ description: 'Water', amountCentavos: 900, paidBy: cara.id }),
+    );
+    assert.equal(created.status, 201);
+    const id = created.body.id;
+    const read = await find(id);
+    assert.deepEqual(
+      { description: read.description, amountCentavos: read.amountCentavos, paidBy: read.paidBy },
+      { description: 'Water', amountCentavos: 900, paidBy: cara.id },
+    );
+    assert.deepEqual(
+      [await netOf(ana), await netOf(ben), await netOf(cara)],
+      [before[0] - 300, before[1] - 300, before[2] + 600],
+    );
+
+    const edited = await cara.client.request(
+      'PUT',
+      group(`/expenses/${id}`),
+      expense({ description: 'Water refill', amountCentavos: 600, paidBy: cara.id }),
+    );
+    assert.equal(edited.status, 204);
+    assert.equal((await find(id)).description, 'Water refill');
+    assert.equal(await netOf(cara), before[2] + 400);
+
+    assert.equal((await cara.client.request('DELETE', group(`/expenses/${id}`))).status, 204);
+    assert.equal(await find(id), undefined);
+    assert.deepEqual([await netOf(ana), await netOf(ben), await netOf(cara)], before);
+  });
+
   it('a payer’s transfer counts only once the receiver confirms it', async () => {
     const payment = {
       fromUser: ana.id,
