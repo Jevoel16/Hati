@@ -3,6 +3,7 @@ import { api, toFailure } from './api.ts';
 import type { Page } from './types.ts';
 import {
   liveTransition,
+  moreReducer,
   reconnectDelayMs,
   remoteReducer,
   submissionReducer,
@@ -135,9 +136,13 @@ export function usePagedList<T>(path: string, refreshKey = 0) {
     { status: 'loading' },
   );
   const [version, setVersion] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [more, moreDispatch] = useReducer(moreReducer, { status: 'idle' });
+  const moreRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    // A refresh cancels "Show more", so its older items can't overwrite the new first page.
+    moreRequest.current?.abort();
+    moreDispatch({ type: 'reset' });
     const controller = new AbortController();
     api<Page<T>>('GET', `${path}?limit=${PAGE_SIZE}`, undefined, controller.signal)
       .then((data) => dispatch({ type: 'loaded', data }))
@@ -153,23 +158,32 @@ export function usePagedList<T>(path: string, refreshKey = 0) {
   }, []);
 
   const loadMore = useCallback(async () => {
-    if (state.status !== 'success' || state.data.nextOffset === null || loadingMore) return;
-    setLoadingMore(true);
+    if (state.status !== 'success' || state.data.nextOffset === null) return;
+    if (more.status === 'loading') return;
+    const controller = new AbortController();
+    moreRequest.current = controller;
+    moreDispatch({ type: 'start' });
     try {
       const next = await api<Page<T>>(
         'GET',
         `${path}?limit=${PAGE_SIZE}&offset=${state.data.nextOffset}`,
+        undefined,
+        controller.signal,
       );
+      if (controller.signal.aborted) return;
       dispatch({
         type: 'loaded',
         data: { items: [...state.data.items, ...next.items], nextOffset: next.nextOffset },
       });
+      moreDispatch({ type: 'loaded' });
     } catch (error) {
-      dispatch({ type: 'failed', ...toFailure(error) });
-    } finally {
-      setLoadingMore(false);
+      if (controller.signal.aborted) return;
+      const failure = toFailure(error);
+      // Lost access still fails the whole list; anything else is reported by the button.
+      dispatch({ type: 'failed', ...failure });
+      moreDispatch({ type: 'failed', message: failure.message });
     }
-  }, [path, state, loadingMore]);
+  }, [path, state, more.status]);
 
-  return { state, reload, loadMore, loadingMore };
+  return { state, reload, loadMore, more };
 }

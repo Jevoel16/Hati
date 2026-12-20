@@ -3,6 +3,7 @@ import { TextField } from '../../components/Field.tsx';
 import { EmptyState, RemoteView } from '../../components/States.tsx';
 import { api } from '../../lib/api.ts';
 import { usePagedList, useRemote, useSubmission } from '../../lib/hooks.ts';
+import type { More } from '../../lib/machines.ts';
 import { describeBalance, formatDay, formatMoney, formatMonth, todayIso } from '../../lib/money.ts';
 import { useUser } from '../../lib/session.tsx';
 import type {
@@ -20,17 +21,27 @@ const PaymentQrDialog = lazy(() => import('./PaymentQr.tsx'));
 
 const balanceClass = (net: number) => (net > 0 ? 'owed' : net < 0 ? 'owes' : 'muted');
 
-function LoadMore({ list }: { list: { loadMore: () => void; loadingMore: boolean } }) {
+function LoadMore({ list }: { list: { loadMore: () => void; more: More } }) {
+  const { more } = list;
   return (
-    <div>
-      <button
-        type="button"
-        className="button button--quiet"
-        disabled={list.loadingMore}
-        onClick={list.loadMore}
-      >
-        {list.loadingMore ? 'Loading…' : 'Show more'}
-      </button>
+    <div className="stack stack--sm">
+      <div>
+        <button
+          type="button"
+          className="button button--quiet"
+          disabled={more.status === 'loading'}
+          onClick={list.loadMore}
+        >
+          {more.status === 'loading'
+            ? 'Loading…'
+            : more.status === 'failed'
+              ? 'Try again'
+              : 'Show more'}
+        </button>
+      </div>
+      <div role="alert">
+        {more.status === 'failed' && <p className="form-error">{more.message}</p>}
+      </div>
     </div>
   );
 }

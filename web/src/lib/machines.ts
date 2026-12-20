@@ -26,6 +26,27 @@ export function remoteReducer<T>(state: Remote<T>, event: RemoteEvent<T>): Remot
   }
 }
 
+// --- Loading the next page of a list -------------------------------------------------------
+export type More =
+  { status: 'idle' } | { status: 'loading' } | { status: 'failed'; message: string };
+
+export type MoreEvent =
+  { type: 'start' } | { type: 'loaded' } | { type: 'failed'; message: string } | { type: 'reset' };
+
+export function moreReducer(state: More, event: MoreEvent): More {
+  // A refresh of the first page drops whatever the next-page request was doing.
+  if (event.type === 'reset') return { status: 'idle' };
+  switch (state.status) {
+    case 'idle':
+    case 'failed':
+      return event.type === 'start' ? { status: 'loading' } : state;
+    case 'loading':
+      if (event.type === 'loaded') return { status: 'idle' };
+      if (event.type === 'failed') return { status: 'failed', message: event.message };
+      return state;
+  }
+}
+
 // --- Submitting a form ---------------------------------------------------------------------
 export type FieldErrors = Record<string, string>;
 export type Submission =

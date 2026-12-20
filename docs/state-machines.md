@@ -59,6 +59,20 @@ Guards checked before `leave` and `remove`: the balance is zero, and the group k
 | `failed`  | `reload`                  | `loading`                      |
 | `failed`  | `loaded`                  | `success`                      |
 
+## Load more (client)
+
+- **Owner:** `web/src/lib/machines.ts` (`moreReducer`), used by `usePagedList`
+- **Rendered by:** `LoadMore` in `web/src/pages/group/Tabs.tsx` (button label and error message)
+
+| State            | Event    | Next state                |
+| ---------------- | -------- | ------------------------- |
+| `idle`, `failed` | `start`  | `loading`                 |
+| `loading`        | `loaded` | `idle`                    |
+| `loading`        | `failed` | `failed` (with `message`) |
+| any              | `reset`  | `idle`                    |
+
+A refresh of the first page sends `reset` and cancels the next-page request, so its older items can't overwrite the new page. A `not_found` failure still fails the whole list through the remote data machine (access was lost).
+
 ## Form submission (client)
 
 - **Owner:** `web/src/lib/machines.ts` (`submissionReducer`), used by `useSubmission`

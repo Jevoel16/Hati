@@ -4,10 +4,12 @@ import { redactUrl } from './analytics.ts';
 import { parseInviteCode } from './invite.ts';
 import {
   liveTransition,
+  moreReducer,
   reconnectDelayMs,
   remoteReducer,
   scanReducer,
   submissionReducer,
+  type More,
   type Remote,
   type Scan,
   type Submission,
@@ -112,6 +114,34 @@ describe('remote data machine', () => {
   it('reload restarts only from failed', () => {
     assert.deepEqual(remoteReducer(failed, { type: 'reload' }), loading);
     assert.equal(remoteReducer(success, { type: 'reload' }), success);
+  });
+});
+
+describe('load more machine', () => {
+  const idle: More = { status: 'idle' };
+  const loading: More = { status: 'loading' };
+  const failed: More = { status: 'failed', message: 'Offline' };
+
+  it('idle -> loading -> idle when the next page arrives', () => {
+    assert.deepEqual(moreReducer(idle, { type: 'start' }), loading);
+    assert.deepEqual(moreReducer(loading, { type: 'loaded' }), idle);
+  });
+
+  it('a failure keeps its message and can be retried', () => {
+    assert.deepEqual(moreReducer(loading, { type: 'failed', message: 'Offline' }), failed);
+    assert.deepEqual(moreReducer(failed, { type: 'start' }), loading);
+  });
+
+  it('a refresh resets it from any state', () => {
+    for (const state of [idle, loading, failed]) {
+      assert.deepEqual(moreReducer(state, { type: 'reset' }), idle);
+    }
+  });
+
+  it('ignores a second start, and results it is not waiting for', () => {
+    assert.equal(moreReducer(loading, { type: 'start' }), loading);
+    assert.equal(moreReducer(idle, { type: 'loaded' }), idle);
+    assert.equal(moreReducer(idle, { type: 'failed', message: 'x' }), idle);
   });
 });
 
