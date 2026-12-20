@@ -124,3 +124,19 @@ A second `submit` while `submitting` is ignored, so a double click cannot save t
 ## Page shell (client)
 
 `web/src/components/Layout.tsx` picks one screen from the session and account state: loading, failed, signed out (redirect to sign-in), `password_pending` (username and password dialog), `username_pending` (username dialog) or the page, with an exhaustive `switch` on the account status.
+
+## Audit, 2026-12-20
+
+Searched the server, the web app and the migrations for flag groups, status strings compared across files, nullable columns used as state and boolean columns. Every machine above is explicit. Two small implicit ones remain in the web app, not yet converted:
+
+| Where                                    | Flags                                      | Impossible combination today                                                                                                                                                                                          |
+| ---------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `usePagedList` in `web/src/lib/hooks.ts` | `loadingMore` beside the `Remote` status   | A refresh while "Load more" is in flight can be overwritten by the old items plus the next page when the slower request lands. A failed "Load more" keeps the list with no message, so the user can't tell it failed. |
+| `Account` in `web/src/pages/Other.tsx`   | `saved` beside `PasswordForm`'s submission | "Password changed" stays on screen after a later attempt fails, next to that attempt's error.                                                                                                                         |
+
+Checked and left as they are:
+
+- `settlements.reviewed_at` is set only by the `confirm` and `reject` transitions (`server/src/data/ledger.ts`), so it exists only in `confirmed` and `rejected`. It is a timestamp, not state.
+- `users.onboarded_at` is the stored outcome of the guided tour (decision 18), a single on/off value.
+- The `scanning`, `open` and `shown` booleans in the pages open one dialog or reveal one field, with no dependent state.
+- Expenses and groups have no lifecycle: they are created, edited and hard-deleted.
