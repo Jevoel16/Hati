@@ -170,7 +170,6 @@ export function Account() {
   useDocumentTitle('Account');
   const user = useUser();
   const { state } = useSession();
-  const [saved, setSaved] = useState(false);
   const replayTour = useReplayTour();
   // Someone who just came back from Google or GitHub may reset a forgotten password.
   const viaOAuth = state.status === 'success' && state.data?.recentOAuth === true;
@@ -191,14 +190,7 @@ export function Account() {
               minutes.
             </p>
           )}
-          <PasswordForm
-            askCurrent={!viaOAuth}
-            submitLabel="Change password"
-            onDone={() => setSaved(true)}
-          />
-          <p role="status">
-            {saved && 'Password changed. Your other devices have been signed out.'}
-          </p>
+          <PasswordForm askCurrent={!viaOAuth} submitLabel="Change password" />
         </>
       </section>
       <PaymentQrSection />

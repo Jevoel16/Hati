@@ -77,14 +77,14 @@ A refresh of the first page sends `reset` and cancels the next-page request, so 
 
 - **Owner:** `web/src/lib/machines.ts` (`submissionReducer`), used by `useSubmission`
 
-| State        | Event       | Next state                          |
-| ------------ | ----------- | ----------------------------------- |
-| `editing`    | `submit`    | `submitting`                        |
-| `submitting` | `succeeded` | `editing`                           |
-| `submitting` | `failed`    | `failed` (with `message`, `fields`) |
-| `failed`     | `submit`    | `submitting`                        |
+| State              | Event       | Next state                          |
+| ------------------ | ----------- | ----------------------------------- |
+| `editing`, `saved` | `submit`    | `submitting`                        |
+| `submitting`       | `succeeded` | `saved`                             |
+| `submitting`       | `failed`    | `failed` (with `message`, `fields`) |
+| `failed`           | `submit`    | `submitting`                        |
 
-A second `submit` while `submitting` is ignored, so a double click cannot save twice.
+A second `submit` while `submitting` is ignored, so a double click cannot save twice. `saved` lets a form that stays on screen confirm the save (`PasswordForm` shows "Password changed" only in `saved`); the next `submit` clears it.
 
 ## Live connection (client)
 
@@ -141,12 +141,10 @@ A second `submit` while `submitting` is ignored, so a double click cannot save t
 
 ## Audit, 2026-12-20
 
-Searched the server, the web app and the migrations for flag groups, status strings compared across files, nullable columns used as state and boolean columns. Every machine above is explicit. Two small implicit ones remain in the web app, not yet converted:
+Searched the server, the web app and the migrations for flag groups, status strings compared across files, nullable columns used as state and boolean columns. Two implicit machines were found in the web app and converted:
 
-| Where                                    | Flags                                      | Impossible combination today                                                                                                                                                                                          |
-| ---------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `usePagedList` in `web/src/lib/hooks.ts` | `loadingMore` beside the `Remote` status   | A refresh while "Load more" is in flight can be overwritten by the old items plus the next page when the slower request lands. A failed "Load more" keeps the list with no message, so the user can't tell it failed. |
-| `Account` in `web/src/pages/Other.tsx`   | `saved` beside `PasswordForm`'s submission | "Password changed" stays on screen after a later attempt fails, next to that attempt's error.                                                                                                                         |
+- `usePagedList` kept a `loadingMore` flag beside the remote data status. A refresh during "Show more" could be overwritten by the older items, and a failed "Show more" said nothing. Now the load more machine above.
+- The Account page kept a `saved` flag beside `PasswordForm`'s submission, so "Password changed" stayed on screen after a later attempt failed. Now the `saved` state of the form submission machine.
 
 Checked and left as they are:
 

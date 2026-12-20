@@ -52,6 +52,7 @@ export type FieldErrors = Record<string, string>;
 export type Submission =
   | { status: 'editing' }
   | { status: 'submitting' }
+  | { status: 'saved' }
   | { status: 'failed'; message: string; fields: FieldErrors };
 
 export type SubmissionEvent =
@@ -62,10 +63,11 @@ export type SubmissionEvent =
 export function submissionReducer(state: Submission, event: SubmissionEvent): Submission {
   switch (state.status) {
     case 'editing':
+    case 'saved':
     case 'failed':
       return event.type === 'submit' ? { status: 'submitting' } : state;
     case 'submitting':
-      if (event.type === 'succeeded') return { status: 'editing' };
+      if (event.type === 'succeeded') return { status: 'saved' };
       if (event.type === 'failed') {
         return { status: 'failed', message: event.message, fields: event.fields ?? {} };
       }

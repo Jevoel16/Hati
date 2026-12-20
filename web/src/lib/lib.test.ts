@@ -149,9 +149,11 @@ describe('submission machine', () => {
   const editing: Submission = { status: 'editing' };
   const submitting: Submission = { status: 'submitting' };
 
-  it('editing -> submitting -> editing on success', () => {
+  it('editing -> submitting -> saved on success, and saved can submit again', () => {
+    const saved: Submission = { status: 'saved' };
     assert.deepEqual(submissionReducer(editing, { type: 'submit' }), submitting);
-    assert.deepEqual(submissionReducer(submitting, { type: 'succeeded' }), editing);
+    assert.deepEqual(submissionReducer(submitting, { type: 'succeeded' }), saved);
+    assert.deepEqual(submissionReducer(saved, { type: 'submit' }), submitting);
   });
 
   it('a failure carries the message and field errors, and can be retried', () => {

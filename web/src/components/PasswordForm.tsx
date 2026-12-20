@@ -11,11 +11,9 @@ const MIN_LENGTH = 10;
 export function PasswordForm({
   askCurrent,
   submitLabel,
-  onDone,
 }: {
   askCurrent: boolean;
   submitLabel: string;
-  onDone?: () => void;
 }) {
   const { refresh } = useSession();
   const [submission, run] = useSubmission();
@@ -44,7 +42,6 @@ export function PasswordForm({
     setPassword('');
     setRepeat('');
     await refresh();
-    onDone?.();
   };
 
   return (
@@ -74,6 +71,10 @@ export function PasswordForm({
         error={localError.repeat}
       />
       <FormError state={submission} />
+      <p role="status">
+        {submission.status === 'saved' &&
+          'Password changed. Your other devices have been signed out.'}
+      </p>
       <div className="dialog-actions">
         <SubmitButton state={submission}>{submitLabel}</SubmitButton>
       </div>
