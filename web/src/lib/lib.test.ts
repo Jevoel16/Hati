@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { redactUrl } from './analytics.ts';
+import { afterEach, describe, it } from 'node:test';
+import { asksNotToBeTracked, beforeSend, redactUrl, type PrivacySignals } from './analytics.ts';
 import { pagePath } from './api.ts';
 import { describeResults, isDate, readFilters, toQuery } from './expenseFilters.ts';
 import { parseInviteCode } from './invite.ts';
@@ -80,6 +80,36 @@ describe('redactUrl', () => {
       'https://hati.test/sign-in',
     );
     assert.equal(redactUrl('https://hati.test/groups'), 'https://hati.test/groups');
+  });
+});
+
+describe('analytics filter', () => {
+  const pageview = { type: 'pageview', url: 'https://hati.test/groups/42?q=rent' } as const;
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!;
+  const browseWith = (signals: PrivacySignals) =>
+    Object.defineProperty(globalThis, 'navigator', { value: signals, configurable: true });
+  afterEach(() => Object.defineProperty(globalThis, 'navigator', original));
+
+  it('reads Global Privacy Control and Do Not Track', () => {
+    assert.equal(asksNotToBeTracked({ globalPrivacyControl: true }), true);
+    assert.equal(asksNotToBeTracked({ doNotTrack: '1' }), true);
+    assert.equal(asksNotToBeTracked({ globalPrivacyControl: false, doNotTrack: '0' }), false);
+    assert.equal(asksNotToBeTracked({ doNotTrack: null }), false);
+  });
+
+  it('drops the page view when the browser asks not to be tracked', () => {
+    browseWith({ globalPrivacyControl: true });
+    assert.equal(beforeSend(pageview), null);
+    browseWith({ doNotTrack: '1' });
+    assert.equal(beforeSend(pageview), null);
+  });
+
+  it('otherwise sends it with a redacted address', () => {
+    browseWith({ doNotTrack: null });
+    assert.deepEqual(beforeSend(pageview), {
+      type: 'pageview',
+      url: 'https://hati.test/groups/[id]',
+    });
   });
 });
 

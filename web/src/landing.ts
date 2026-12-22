@@ -1,7 +1,8 @@
 import { inject } from '@vercel/analytics';
+import { beforeSend } from './lib/analytics.ts';
 import { applyTheme, parseTheme, readTheme, type Theme } from './lib/theme.ts';
 
-inject();
+inject({ beforeSend });
 
 function setUpThemePicker(picker: HTMLElement) {
   const buttons = picker.querySelectorAll<HTMLButtonElement>('[data-theme-option]');

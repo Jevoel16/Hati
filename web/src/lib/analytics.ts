@@ -9,4 +9,12 @@ export function redactUrl(url: string): string {
   return origin + path;
 }
 
-export const beforeSend: BeforeSend = (event) => ({ ...event, url: redactUrl(event.url) });
+// TypeScript's Navigator has no Global Privacy Control field yet.
+export type PrivacySignals = { globalPrivacyControl?: boolean; doNotTrack?: string | null };
+
+export const asksNotToBeTracked = (signals: PrivacySignals): boolean =>
+  signals.globalPrivacyControl === true || signals.doNotTrack === '1';
+
+// Returning null drops the page view.
+export const beforeSend: BeforeSend = (event) =>
+  asksNotToBeTracked(navigator) ? null : { ...event, url: redactUrl(event.url) };

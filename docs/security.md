@@ -36,7 +36,7 @@ How Hati meets each item of the project security checklist. File paths point to 
 
 ## Analytics
 
-Page views are counted with Vercel Web Analytics. It sets no cookies and needs no key in the bundle. Its script and reports use `/_vercel/insights` on the site's own origin, so the CSP allows no outside origin for it. Group ids, invite codes and query strings are stripped from every reported address before it leaves the browser (`web/src/lib/analytics.ts`).
+Page views are counted with Vercel Web Analytics. It sets no cookies and needs no key in the bundle. Its script and reports use `/_vercel/insights` on the site's own origin, so the CSP allows no outside origin for it. Group ids, invite codes and query strings are stripped from every reported address before it leaves the browser (`web/src/lib/analytics.ts`), on the static pages and in the app. A browser that sends Global Privacy Control or Do Not Track isn’t counted.
 
 ## Known limits
 
