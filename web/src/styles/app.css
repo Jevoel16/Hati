@@ -197,6 +197,44 @@ fieldset {
   flex-wrap: wrap;
   gap: var(--s2) var(--s5);
 }
+/* One row: search and category 25% each, payer 20%, and 15% for each date. */
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 5fr)) minmax(0, 4fr) repeat(2, minmax(0, 3fr));
+  gap: var(--s3);
+}
+.filter-bar > .field {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Phones: search gets the full width above the other filters. */
+@media (max-width: 40rem) {
+  .filter-bar {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) repeat(2, minmax(0, 3fr));
+  }
+  .filter-bar > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+.date-button-box {
+  display: grid;
+}
+.date-button-box > * {
+  grid-area: 1 / 1;
+}
+.date-button .button {
+  z-index: 1;
+  min-width: 0;
+  padding: 0;
+  border-color: var(--muted);
+  font-size: 1rem;
+}
+/* Only the picker of this input is used; the button is what people see and press. */
+.date-button input {
+  min-width: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 .split-row {
   display: grid;
   grid-template-columns: 1fr 8rem;

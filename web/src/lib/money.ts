@@ -71,6 +71,12 @@ export function formatDay(isoDate: string): string {
   return dayFormat.format(new Date(year, month - 1, day));
 }
 
+// "11/30/26", for places too narrow for formatDay.
+export function formatShortDay(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number) as [number, number, number];
+  return `${month}/${day}/${String(year % 100).padStart(2, '0')}`;
+}
+
 export function formatMonth(yearMonth: string): string {
   const [year, month] = yearMonth.split('-').map(Number) as [number, number];
   return monthFormat.format(new Date(year, month - 1, 1));

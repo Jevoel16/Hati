@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { redactUrl } from './analytics.ts';
 import { pagePath } from './api.ts';
-import { describeResults, isMonth, readFilters, toQuery } from './expenseFilters.ts';
+import { describeResults, isDate, readFilters, toQuery } from './expenseFilters.ts';
 import { parseInviteCode } from './invite.ts';
 import {
   liveTransition,
@@ -23,6 +23,7 @@ import {
   currencySymbol,
   describeBalance,
   formatMoney,
+  formatShortDay,
   parseAmount,
   toAmountInput,
 } from './money.ts';
@@ -311,26 +312,35 @@ describe('tour machine', () => {
   });
 });
 
+describe('formatShortDay', () => {
+  it('writes a date in numbers, month first', () => {
+    assert.equal(formatShortDay('2026-11-30'), '11/30/26');
+    assert.equal(formatShortDay('2027-01-05'), '1/5/27');
+  });
+});
+
 describe('expense filters', () => {
-  const none = { q: '', category: '', paidBy: '', month: '' } as const;
+  const none = { q: '', category: '', paidBy: '', from: '', to: '' } as const;
   const read = (query: string) => readFilters(new URLSearchParams(query), ['ana', 'ben']);
 
   it('survives a round trip through the URL', () => {
-    const filters = { q: '50% & up', category: 'food', paidBy: 'ben', month: '2026-12' } as const;
+    const dates = { from: '2026-12-01', to: '2026-12-31' };
+    const filters = { q: '50% & up', category: 'food', paidBy: 'ben', ...dates } as const;
     assert.deepEqual(read(toQuery(filters)), filters);
     assert.equal(toQuery(none), '');
   });
 
   it('drops values a hand-edited link got wrong', () => {
-    assert.deepEqual(read('q=%20&category=x&paidBy=zed&month=2026-13&other=1'), none);
+    assert.deepEqual(read('q=%20&category=x&paidBy=zed&from=2026-13-01&to=x&other=1'), none);
     assert.equal(read(`q=${'a'.repeat(130)}`).q.length, 120);
     assert.equal(read('q=%20grab%20').q, 'grab');
   });
 
-  it('accepts only complete months', () => {
-    assert.ok(isMonth('2026-12'));
-    for (const text of ['', '2026-1', '2026-00', '2026-13', '2026-12-01']) {
-      assert.equal(isMonth(text), false, text);
+  it('accepts only real, complete dates', () => {
+    assert.ok(isDate('2026-12-31'));
+    assert.ok(isDate('2028-02-29'));
+    for (const text of ['', '2026-12', '2026-13-01', '2026-02-29', '2026-12-32', '12/31/2026']) {
+      assert.equal(isDate(text), false, text);
     }
   });
 
