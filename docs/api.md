@@ -194,7 +194,7 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 { "role": "admin" }
 ```
 
-`DELETE /groups/:id/members/:userId` → `204`. Your own id leaves the group; another id removes that member (admin). Returns `409` while the member's balance is not zero.
+`DELETE /groups/:id/members/:userId` → `204`. Your own id leaves the group; another id removes that member (admin). Returns `409` while the member's balance is not zero, or while a payment to or from them is still pending.
 
 ## Balances and summary
 

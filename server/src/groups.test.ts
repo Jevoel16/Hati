@@ -407,4 +407,46 @@ describe('entries of someone who left', { skip }, () => {
       await app.stop();
     }
   });
+
+  it('cannot leave while a payment with them is still pending', async () => {
+    const app = await startTestApp();
+    try {
+      const [ana, ben] = await Promise.all(
+        ['pend_ana', 'pend_ben'].map((name) => app.signUp(`${name}@example.com`)),
+      );
+      const groupId = (await ana!.client.post('/api/groups', { name: 'Dorm' })).body.id;
+      const group = (path = '') => `/api/groups/${groupId}${path}`;
+      const { inviteCode } = (await ana!.client.get(group())).body;
+      await ben!.client.post(`/api/invites/${inviteCode}/join`);
+
+      await ana!.client.post(group('/expenses'), {
+        description: 'Water bill',
+        amountCentavos: 1000,
+        category: 'utilities',
+        spentOn: '2026-11-01',
+        paidBy: ana!.id,
+        split: { type: 'equal', participants: [ana!.id, ben!.id] },
+      });
+      const payment = { fromUser: ben!.id, toUser: ana!.id, amountCentavos: 500 };
+      // Ana marks Ben's cash as paid, then Ben sends the same amount again by mistake.
+      await ana!.client.post(group('/settlements'), {
+        ...payment,
+        settledOn: '2026-11-02',
+        referenceNo: null,
+      });
+      const extra = await ben!.client.post(group('/settlements'), {
+        ...payment,
+        settledOn: '2026-11-03',
+        referenceNo: 'REF123456',
+      });
+      assert.equal(extra.body.status, 'pending');
+
+      const leave = () => ben!.client.request('DELETE', group(`/members/${ben!.id}`));
+      assert.equal((await leave()).status, 409);
+      await ana!.client.post(group(`/settlements/${extra.body.id}/reject`));
+      assert.equal((await leave()).status, 204);
+    } finally {
+      await app.stop();
+    }
+  });
 });

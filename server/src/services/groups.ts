@@ -40,7 +40,15 @@ export async function groupBalances(q: Queryable, groupId: string) {
   return { members, balances };
 }
 
+// A pending payment doesn't count yet, so a zero balance alone isn't settled: confirming it
+// later would move the balance of someone who can no longer see the group.
 async function requireSettled(q: Queryable, groupId: string, userId: string, who: string) {
+  const pending = await ledger.pendingSettlements(q, groupId);
+  if (pending.some((p) => p.fromUser === userId || p.toUser === userId)) {
+    throw conflict(
+      `${who} must wait for a pending payment to be confirmed or rejected before leaving the group.`,
+    );
+  }
   const { balances } = await groupBalances(q, groupId);
   if (balances.find((b) => b.userId === userId)?.netCentavos !== 0) {
     throw conflict(`${who} must settle up before leaving the group.`);
