@@ -138,16 +138,27 @@
                 ring that the header never covers.
               </li>
             </ul>
+            <p>
+              On 23 December 2026, the pages behind sign-in (your groups, a group’s balances,
+              expenses, activity, summary and members, an empty group and your account) and the
+              privacy page were checked at desktop width in both themes:
+            </p>
+            <ul>
+              <li>Lighthouse, which runs axe-core’s rules, scored 100 for accessibility.</li>
+              <li>Every piece of text meets the contrast the standard asks for.</li>
+              <li>
+                The add-expense and record-payment dialogs keep keyboard focus inside, close with
+                Escape and return focus to the button that opened them. A form that can’t be sent
+                moves focus to the first field with a problem, which reads out what to fix.
+              </li>
+            </ul>
           </div>
         </section>
         <section>
           <h2>Known gaps</h2>
           <div>
             <ul>
-              <li>
-                The pages behind sign-in (your groups, balances, expenses and account) haven’t had
-                the same check yet.
-              </li>
+              <li>The pages behind sign-in haven’t been checked at phone width yet.</li>
               <li>No one has tested the app with a screen reader yet. An NVDA pass comes next.</li>
             </ul>
           </div>
