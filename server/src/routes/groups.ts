@@ -107,8 +107,9 @@ export function groupRoutes(ctx: Ctx): Router {
   });
 
   router.get('/groups/:id/expenses', async (req, res) => {
-    const page = schemas.page.parse(req.query);
-    res.json(await ledger.listExpenses(ctx, currentUser(res), param(req.params.id), page));
+    const { limit, offset, ...filters } = schemas.expenseList.parse(req.query);
+    const [groupId, page] = [param(req.params.id), { limit, offset }];
+    res.json(await ledger.listExpenses(ctx, currentUser(res), groupId, page, filters));
   });
 
   router.post('/groups/:id/expenses', async (req, res) => {

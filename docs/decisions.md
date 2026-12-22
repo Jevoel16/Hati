@@ -129,3 +129,12 @@ Short records of the choices that are not obvious from the code.
 - **Problem:** the shared demo login needed a fence around its groups, a locked password and QRs, a daily reset job and a seed step on every deploy, and visitors never tried the real sign-up.
 - **Choice:** remove it. People try Hati with their own email and password, or Google or GitHub. Migration 008 deletes the demo users and their sample group and drops `users.is_demo`.
 - **Trade-off:** a visitor has to make an account before seeing a group. The landing page still shows a sample balances screen.
+
+## 21. Expense filters run on the server and live in the URL
+
+- **Problem:** the expense list loads 20 at a time with no search, so an old entry is found only by paging back to it.
+- **Options:** filter the loaded rows in the browser; filter on the server and keep the filters in the page; filter on the server and keep them in the URL.
+- **Choice:** `GET /groups/:id/expenses` takes `q`, `category`, `paidBy` and `month`, and the Expenses tab reads them from its own address.
+- **Why:** the browser holds only the loaded pages, so filtering there could say "no matches" when there are some. In the URL, the filters survive a reload and a member can send the link to the group; the server still checks membership on every request.
+- **Collation:** MySQL 8 ignores letter case by default (`utf8mb4_0900_ai_ci`) and TiDB does not (`utf8mb4_bin`), so the search names the collation. Without it, a search would work locally and miss matches in production.
+- **Trade-off:** the search text shows in the address and the browser history. Page views never include it, because `redactUrl` drops the query string (decision 13).

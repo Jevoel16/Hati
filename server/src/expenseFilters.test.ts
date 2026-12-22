@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { skip, startTestApp, type Client } from './testing.js';
+
+type Person = { client: Client; id: string };
+
+describe('expense filters', { skip }, () => {
+  let app: Awaited<ReturnType<typeof startTestApp>>;
+  let ana: Person, ben: Person, cara: Person;
+  let groupId: string;
+
+  const group = (path = '') => `/api/groups/${groupId}${path}`;
+  // Sorted descriptions of the matches.
+  const found = async (filters: Record<string, string>) => {
+    const reply = await ana.client.get(group(`/expenses?${new URLSearchParams(filters)}`));
+    assert.equal(reply.status, 200);
+    return reply.body.items.map((e: { description: string }) => e.description).sort();
+  };
+
+  before(async () => {
+    app = await startTestApp();
+    [ana, ben, cara] = (await Promise.all(
+      ['ana', 'ben', 'cara'].map((name) => app.signUp(`${name}@example.com`)),
+    )) as [Person, Person, Person];
+    groupId = (await ana.client.post('/api/groups', { name: 'Trip' })).body.id;
+    const { inviteCode } = (await ana.client.get(group())).body;
+    await ben.client.post(`/api/invites/${inviteCode}/join`);
+
+    const entries = [
+      ['Grab to airport', 'transport', ana.id, '2026-11-30'],
+      ['grab food', 'food', ana.id, '2026-12-01'],
+      ['Peña dinner', 'food', ben.id, '2026-12-31'],
+      ['100% juice_box', 'groceries', ana.id, '2027-01-01'],
+    ] as const;
+    for (const [description, category, paidBy, spentOn] of entries) {
+      const created = await ana.client.post(group('/expenses'), {
+        description,
+        amountCentavos: 1000,
+        category,
+        spentOn,
+        paidBy,
+        // Split only onto the payer, so every balance stays zero and Ben can leave.
+        split: { type: 'equal', participants: [paidBy] },
+      });
+      assert.equal(created.status, 201);
+    }
+    const leave = await ben.client.request('DELETE', group(`/members/${ben.id}`));
+    assert.equal(leave.status, 204);
+  });
+  after(() => app.stop());
+
+  it('finds text in any letter case', async () => {
+    assert.deepEqual(await found({ q: 'GRAB' }), ['Grab to airport', 'grab food']);
+  });
+
+  it('ignores accents, however they were typed', async () => {
+    for (const q of ['pena', 'pe\u00f1a', 'pen\u0303a']) {
+      assert.deepEqual(await found({ q }), ['Peña dinner'], q);
+    }
+  });
+
+  it('treats wildcards and the escape character as plain text', async () => {
+    assert.deepEqual(await found({ q: '%' }), ['100% juice_box']);
+    assert.deepEqual(await found({ q: '_' }), ['100% juice_box']);
+    assert.deepEqual(await found({ q: '!' }), []);
+  });
+
+  it('keeps a month to its own days', async () => {
+    assert.deepEqual(await found({ month: '2026-12' }), ['Peña dinner', 'grab food']);
+  });
+
+  it('filters by category, and by a payer who left', async () => {
+    assert.deepEqual(await found({ category: 'transport' }), ['Grab to airport']);
+    assert.deepEqual(await found({ paidBy: ben.id }), ['Peña dinner']);
+    assert.deepEqual(await found({ paidBy: cara.id }), []);
+  });
+
+  it('combines every filter', async () => {
+    const all = { q: 'grab', category: 'food', paidBy: ana.id, month: '2026-12' };
+    assert.deepEqual(await found(all), ['grab food']);
+    assert.deepEqual(await found({ ...all, category: 'rent' }), []);
+  });
+
+  it('pages within the matches', async () => {
+    const first = (await ana.client.get(group('/expenses?q=grab&limit=1'))).body;
+    assert.equal(first.items[0].description, 'grab food');
+    assert.equal(first.nextOffset, 1);
+    const second = (await ana.client.get(group('/expenses?q=grab&limit=1&offset=1'))).body;
+    assert.equal(second.items[0].description, 'Grab to airport');
+    assert.equal(second.nextOffset, null);
+  });
+
+  it('refuses filters it does not understand', async () => {
+    const bad = ['q=', 'q=%20', `q=${'a'.repeat(121)}`, 'category=x', 'paidBy=x', 'month=2026-13'];
+    for (const query of bad) {
+      assert.equal((await ana.client.get(group(`/expenses?${query}`))).status, 400, query);
+    }
+  });
+
+  it('hides the group from outsiders', async () => {
+    assert.equal((await cara.client.get(group('/expenses?q=grab'))).status, 404);
+  });
+});

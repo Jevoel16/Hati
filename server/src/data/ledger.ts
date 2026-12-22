@@ -19,6 +19,12 @@ export type Expense = {
 };
 export type ExpenseWithShares = Expense & { shares: Share[] };
 export type ExpenseInput = Omit<Expense, 'id' | 'createdBy' | 'createdAt'>;
+export type ExpenseFilters = {
+  q?: string;
+  category?: Category;
+  paidBy?: string;
+  month?: string;
+};
 export type Settlement = {
   id: string;
   fromUser: string;
@@ -127,16 +133,42 @@ export async function removeExpense(q: Queryable, id: string): Promise<void> {
   await q.query('DELETE FROM expenses WHERE id = ?', [id]);
 }
 
+// The clauses are fixed text; only their placeholders carry what the user sent.
+function expenseConditions(groupId: string, filters: ExpenseFilters) {
+  const clauses = ['group_id = ?'];
+  const params: string[] = [groupId];
+  if (filters.q) {
+    // TiDB compares text case-sensitively by default and MySQL does not, so name the collation.
+    clauses.push("description COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'");
+    params.push(`%${filters.q.replace(/[!%_]/g, '!$&')}%`);
+  }
+  if (filters.category) {
+    clauses.push('category = ?');
+    params.push(filters.category);
+  }
+  if (filters.paidBy) {
+    clauses.push('paid_by = ?');
+    params.push(filters.paidBy);
+  }
+  if (filters.month) {
+    clauses.push('spent_on >= ? AND spent_on < DATE_ADD(?, INTERVAL 1 MONTH)');
+    params.push(`${filters.month}-01`, `${filters.month}-01`);
+  }
+  return { where: clauses.join(' AND '), params };
+}
+
 export async function listExpenses(
   q: Queryable,
   groupId: string,
+  filters: ExpenseFilters,
   limit: number,
   offset: number,
 ): Promise<ExpenseWithShares[]> {
+  const { where, params } = expenseConditions(groupId, filters);
   const expenses = await q.query<Expense>(
-    `SELECT ${EXPENSE_COLUMNS} FROM expenses WHERE group_id = ?
+    `SELECT ${EXPENSE_COLUMNS} FROM expenses WHERE ${where}
      ORDER BY spent_on DESC, created_at DESC, id LIMIT ? OFFSET ?`,
-    [groupId, limit, offset],
+    [...params, limit, offset],
   );
   return withShares(q, expenses);
 }

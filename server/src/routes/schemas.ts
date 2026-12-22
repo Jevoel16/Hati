@@ -92,12 +92,19 @@ export const paymentQr = z.object({
 });
 export const paymentQrQuery = z.object({ from: id, to: id });
 
-export const reportQuery = z.object({
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a month like 2026-11.'),
-});
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a month like 2026-11.');
+export const reportQuery = z.object({ month });
 
 // Every list endpoint is paginated, with a hard ceiling on the page size.
 export const page = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
   offset: z.coerce.number().int().min(0).max(100_000).default(0),
+});
+
+export const expenseList = page.extend({
+  // NFC joins a letter and a separately typed accent, which LIKE would compare one by one.
+  q: z.string().normalize('NFC').trim().min(1).max(120).optional(),
+  category: z.enum(CATEGORIES).optional(),
+  paidBy: id.optional(),
+  month: month.optional(),
 });

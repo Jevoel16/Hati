@@ -275,6 +275,17 @@ Lists take `?limit=` (1 to 50, default 20) and `?offset=`; `nextOffset` is `null
 }
 ```
 
+Optional filters narrow the list, and an expense must match all the ones sent. Paging works within the matches. A value that breaks its rule answers `400`.
+
+| Parameter  | Matches                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| `q`        | Text anywhere in the description, ignoring letter case and accents (1 to 120 characters) |
+| `category` | One of the categories below                                                              |
+| `paidBy`   | The user id of the person who paid, including someone who left                           |
+| `month`    | `YYYY-MM`, by the date of the expense                                                    |
+
+For example, `GET /groups/:id/expenses?q=grab&category=transport&month=2026-11`.
+
 `POST /groups/:id/expenses` → `201 { "id": "e7d0…" }`. `split` is one of three shapes:
 
 ```json
