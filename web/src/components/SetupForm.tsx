@@ -3,7 +3,7 @@ import { api } from '../lib/api.ts';
 import { useSubmission } from '../lib/hooks.ts';
 import { useSession } from '../lib/session.tsx';
 import { PasswordField, TextField } from './Field.tsx';
-import { fieldError, FormError, SubmitButton } from './States.tsx';
+import { fieldError, focusFirstError, FormError, SubmitButton } from './States.tsx';
 
 const MIN_LENGTH = 10;
 const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/;
@@ -34,7 +34,9 @@ export function SetupForm({ needsPassword }: { needsPassword: boolean }) {
       repeat: needsPassword && password !== repeat ? 'The two passwords do not match.' : undefined,
     };
     setLocalError(errors);
-    if (errors.username || errors.password || errors.repeat) return;
+    if (errors.username || errors.password || errors.repeat) {
+      return focusFirstError(event.currentTarget);
+    }
 
     const saved = await run(() =>
       api('POST', '/auth/setup', {

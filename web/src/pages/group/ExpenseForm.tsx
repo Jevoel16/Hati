@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '../../components/Dialog.tsx';
 import { SelectField, TextField } from '../../components/Field.tsx';
-import { fieldError, FormError, SubmitButton } from '../../components/States.tsx';
+import { fieldError, focusFirstError, FormError, SubmitButton } from '../../components/States.tsx';
 import { api } from '../../lib/api.ts';
 import { useSubmission } from '../../lib/hooks.ts';
 import {
@@ -134,7 +134,9 @@ export function ExpenseForm({
       split: typeof split === 'string' ? split : undefined,
     };
     setErrors(found);
-    if (found.description || found.amount || !split || typeof split === 'string') return;
+    if (found.description || found.amount || !split || typeof split === 'string') {
+      return focusFirstError(event.currentTarget);
+    }
 
     const payload: ExpensePayload = {
       description: description.trim(),

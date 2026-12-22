@@ -3,7 +3,7 @@ import { api } from '../lib/api.ts';
 import { useSubmission } from '../lib/hooks.ts';
 import { useSession } from '../lib/session.tsx';
 import { PasswordField } from './Field.tsx';
-import { fieldError, FormError, SubmitButton } from './States.tsx';
+import { fieldError, focusFirstError, FormError, SubmitButton } from './States.tsx';
 
 const MIN_LENGTH = 10;
 
@@ -29,7 +29,7 @@ export function PasswordForm({
       repeat: password !== repeat ? 'The two passwords do not match.' : undefined,
     };
     setLocalError(errors);
-    if (errors.password || errors.repeat) return;
+    if (errors.password || errors.repeat) return focusFirstError(event.currentTarget);
 
     const saved = await run(() =>
       api('POST', '/auth/password', {

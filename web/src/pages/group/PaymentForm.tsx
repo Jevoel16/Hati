@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '../../components/Dialog.tsx';
 import { SelectField, TextField } from '../../components/Field.tsx';
-import { fieldError, FormError, SubmitButton } from '../../components/States.tsx';
+import { fieldError, focusFirstError, FormError, SubmitButton } from '../../components/States.tsx';
 import { api } from '../../lib/api.ts';
 import { useSubmission } from '../../lib/hooks.ts';
 import {
@@ -59,7 +59,7 @@ export function PaymentForm({
     const missingReference = needsReference && !reference;
     setAmountError(amountCentavos ? undefined : `Enter an amount, like ${sampleAmount(currency)}.`);
     setReferenceError(missingReference ? 'Add the reference number from the receipt.' : undefined);
-    if (!amountCentavos || missingReference) return;
+    if (!amountCentavos || missingReference) return focusFirstError(event.currentTarget);
     void run(() =>
       api('POST', `/groups/${group.id}/settlements`, {
         fromUser,

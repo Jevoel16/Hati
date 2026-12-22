@@ -82,3 +82,9 @@ export function SubmitButton({
 
 export const fieldError = (state: Submission, name: string): string | undefined =>
   state.status === 'failed' ? state.fields[name] : undefined;
+
+// After a check in the browser fails, moves focus to the first field marked invalid, so a
+// screen reader reads its error instead of saying nothing. Waits a frame for the errors to render.
+export function focusFirstError(form: Element): void {
+  requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+}
