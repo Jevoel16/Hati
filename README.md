@@ -41,9 +41,12 @@ Sign-in is with Google or GitHub, and the first sign-in asks for a username and 
 
 ## Group Members
 
-| Member         | GitHub                                   | Contributions                                                                                                                 |
-| -------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Jevoel Orbilla | [@Jevoel16](https://github.com/Jevoel16) | Project lead and full-stack: API, money logic, live updates, React app, landing page, payment QRs, deployment, tests and docs |
+| Member                | GitHub                                       | Contributions                                                                                                                 |
+| --------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Jevoel Orbilla        | [@Jevoel16](https://github.com/Jevoel16)     | Project lead and full-stack: API, money logic, live updates, React app, landing page, payment QRs, deployment, tests and docs |
+| Mark Leo Bagood       | [@MirkoLouis](https://github.com/MirkoLouis) |                                                                                                                               |
+| Chris Kibra           | [@kibrachris](https://github.com/kibrachris) |                                                                                                                               |
+| Alsodais Manonguiring | [@orcaaa01](https://github.com/orcaaa01)     |                                                                                                                               |
 
 ## Setup
 
