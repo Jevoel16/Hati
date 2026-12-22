@@ -52,6 +52,10 @@ export default function SignIn() {
             That sign-in did not go through. Try again, or use another method.
           </p>
         )}
+        <p className="muted">
+          Signing in saves a cookie that keeps you signed in on this device until you sign out or go
+          7 days without using Hati. See <a href="/privacy">Privacy</a>.
+        </p>
 
         <RemoteView state={providers} onRetry={reloadProviders} skeleton={<Skeleton rows={2} />}>
           {(available) => (
@@ -110,7 +114,8 @@ export default function SignIn() {
         </nav>
         <p>
           Built by <a href="https://github.com/Jevoel16">Sprucetrap</a>. Source-available under the{' '}
-          <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>.
+          <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>. Your
+          theme choice is saved in this browser.
         </p>
       </footer>
     </>

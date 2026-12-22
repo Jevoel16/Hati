@@ -108,6 +108,7 @@ export function Layout() {
           <p>
             Built by <a href="https://github.com/Jevoel16">Sprucetrap</a>. Source-available under
             the <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>.
+            Your theme choice is saved in this browser.
           </p>
         </footer>
       </div>
