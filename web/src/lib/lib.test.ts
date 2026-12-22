@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { redactUrl } from './analytics.ts';
+import { pagePath } from './api.ts';
+import { describeResults, isMonth, readFilters, toQuery } from './expenseFilters.ts';
 import { parseInviteCode } from './invite.ts';
 import {
   liveTransition,
@@ -306,5 +308,45 @@ describe('tour machine', () => {
     assert.equal(step(first, 'replay'), first);
     assert.equal(step(done, 'skip'), done);
     assert.equal(step(skipped, 'start'), skipped);
+  });
+});
+
+describe('expense filters', () => {
+  const none = { q: '', category: '', paidBy: '', month: '' } as const;
+  const read = (query: string) => readFilters(new URLSearchParams(query), ['ana', 'ben']);
+
+  it('survives a round trip through the URL', () => {
+    const filters = { q: '50% & up', category: 'food', paidBy: 'ben', month: '2026-12' } as const;
+    assert.deepEqual(read(toQuery(filters)), filters);
+    assert.equal(toQuery(none), '');
+  });
+
+  it('drops values a hand-edited link got wrong', () => {
+    assert.deepEqual(read('q=%20&category=x&paidBy=zed&month=2026-13&other=1'), none);
+    assert.equal(read(`q=${'a'.repeat(130)}`).q.length, 120);
+    assert.equal(read('q=%20grab%20').q, 'grab');
+  });
+
+  it('accepts only complete months', () => {
+    assert.ok(isMonth('2026-12'));
+    for (const text of ['', '2026-1', '2026-00', '2026-13', '2026-12-01']) {
+      assert.equal(isMonth(text), false, text);
+    }
+  });
+
+  it('says how many expenses are showing', () => {
+    assert.equal(describeResults(0, false), 'No expenses match these filters.');
+    assert.equal(describeResults(1, false), 'Showing 1 matching expense.');
+    assert.equal(
+      describeResults(20, true),
+      'Showing 20 matching expenses. There are more to show.',
+    );
+  });
+});
+
+describe('pagePath', () => {
+  it('adds paging to a path with or without a query', () => {
+    assert.equal(pagePath('/a', 20), '/a?limit=20');
+    assert.equal(pagePath('/a?q=x', 20, 40), '/a?q=x&limit=20&offset=40');
   });
 });

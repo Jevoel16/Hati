@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { api, toFailure } from './api.ts';
+import { api, pagePath, toFailure } from './api.ts';
 import type { Page } from './types.ts';
 import {
   liveTransition,
@@ -144,7 +144,7 @@ export function usePagedList<T>(path: string, refreshKey = 0) {
     moreRequest.current?.abort();
     moreDispatch({ type: 'reset' });
     const controller = new AbortController();
-    api<Page<T>>('GET', `${path}?limit=${PAGE_SIZE}`, undefined, controller.signal)
+    api<Page<T>>('GET', pagePath(path, PAGE_SIZE), undefined, controller.signal)
       .then((data) => dispatch({ type: 'loaded', data }))
       .catch((error) => {
         if (!controller.signal.aborted) dispatch({ type: 'failed', ...toFailure(error) });
@@ -166,7 +166,7 @@ export function usePagedList<T>(path: string, refreshKey = 0) {
     try {
       const next = await api<Page<T>>(
         'GET',
-        `${path}?limit=${PAGE_SIZE}&offset=${state.data.nextOffset}`,
+        pagePath(path, PAGE_SIZE, state.data.nextOffset),
         undefined,
         controller.signal,
       );

@@ -50,3 +50,9 @@ export const toFailure = (error: unknown) =>
   error instanceof ApiError
     ? { message: error.message, code: error.code, fields: error.fields }
     : { message: 'Something went wrong. Try again.', code: 'unknown', fields: {} };
+
+// Adds paging to a list's path, which may already carry filters.
+export function pagePath(path: string, limit: number, offset?: number): string {
+  const paging = offset === undefined ? `limit=${limit}` : `limit=${limit}&offset=${offset}`;
+  return `${path}${path.includes('?') ? '&' : '?'}${paging}`;
+}
