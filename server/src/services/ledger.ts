@@ -3,7 +3,7 @@ import * as activity from '../data/activity.js';
 import * as groups from '../data/groups.js';
 import type { Member, Membership } from '../data/groups.js';
 import * as ledger from '../data/ledger.js';
-import type { SettlementInput } from '../data/ledger.js';
+import type { ExpenseFilters, SettlementInput } from '../data/ledger.js';
 import { isDuplicateKey, type User } from '../data/users.js';
 import {
   initialPaymentStatus,
@@ -176,9 +176,17 @@ async function paginate<T>(page: Page, load: (limit: number, offset: number) => 
   };
 }
 
-export async function listExpenses(ctx: Ctx, user: User, groupId: string, page: Page) {
+export async function listExpenses(
+  ctx: Ctx,
+  user: User,
+  groupId: string,
+  page: Page,
+  filters: ExpenseFilters,
+) {
   await requireMember(ctx.db, groupId, user.id);
-  return paginate(page, (limit, offset) => ledger.listExpenses(ctx.db, groupId, limit, offset));
+  return paginate(page, (limit, offset) =>
+    ledger.listExpenses(ctx.db, groupId, filters, limit, offset),
+  );
 }
 
 export async function listSettlements(ctx: Ctx, user: User, groupId: string, page: Page) {

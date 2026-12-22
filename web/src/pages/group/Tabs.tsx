@@ -1,7 +1,9 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { TextField } from '../../components/Field.tsx';
 import { EmptyState, RemoteView } from '../../components/States.tsx';
 import { api } from '../../lib/api.ts';
+import { describeResults, readFilters, toQuery } from '../../lib/expenseFilters.ts';
 import { usePagedList, useRemote, useSubmission } from '../../lib/hooks.ts';
 import type { More } from '../../lib/machines.ts';
 import { describeBalance, formatDay, formatMoney, formatMonth, todayIso } from '../../lib/money.ts';
@@ -14,6 +16,7 @@ import type {
   Settlement,
   Summary,
 } from '../../lib/types.ts';
+import { ExpenseFilterBar } from './ExpenseFilters.tsx';
 import { useGroup } from './GroupPage.tsx';
 
 // The QR encoder loads only when someone opens a payment QR.
@@ -296,9 +299,48 @@ export function BalancesTab() {
 }
 
 export function ExpensesTab() {
+  const { group } = useGroup();
+  const [params, setParams] = useSearchParams();
+  const [results, setResults] = useState('');
+  const filters = readFilters(
+    params,
+    group.members.map((m) => m.userId),
+  );
+  const query = toQuery(filters);
+
+  return (
+    <div className="stack">
+      <ExpenseFilterBar
+        filters={filters}
+        members={group.members}
+        // Replaces the history entry, so Back leaves the tab instead of undoing each change.
+        onChange={(next) => setParams(toQuery(next), { replace: true })}
+      />
+      <p className="visually-hidden" role="status">
+        {results}
+      </p>
+      {/* The key starts a new list, so rows of the last filter never show under this one. */}
+      <ExpenseList key={query} query={query} onResults={setResults} />
+    </div>
+  );
+}
+
+function ExpenseList({
+  query,
+  onResults,
+}: {
+  query: string;
+  // Told what to announce to screen readers; empty while loading or without filters.
+  onResults: (text: string) => void;
+}) {
   const { group, refreshKey, refresh, nameOf, editExpense } = useGroup();
   const me = useUser();
-  const expenses = usePagedList<Expense>(`/groups/${group.id}/expenses`, refreshKey);
+  const path = `/groups/${group.id}/expenses`;
+  const expenses = usePagedList<Expense>(query ? `${path}?${query}` : path, refreshKey);
+  const loaded = expenses.state.status === 'success' ? expenses.state.data : null;
+  const results =
+    query && loaded ? describeResults(loaded.items.length, loaded.nextOffset !== null) : '';
+  useEffect(() => onResults(results), [onResults, results]);
   const money = (minor: number) => formatMoney(minor, group.currency);
   const canChange = (e: Expense) =>
     group.role === 'admin' || e.createdBy === me.id || e.paidBy === me.id;
@@ -308,7 +350,11 @@ export function ExpensesTab() {
       {(page) =>
         page.items.length === 0 ? (
           <EmptyState>
-            <p>No expenses yet. Add the first one with the button above.</p>
+            <p>
+              {query
+                ? 'No expenses match these filters.'
+                : 'No expenses yet. Add the first one with the button above.'}
+            </p>
           </EmptyState>
         ) : (
           <div className="stack">

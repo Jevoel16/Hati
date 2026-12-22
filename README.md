@@ -35,6 +35,7 @@ What a group can do:
 - See each member's balance and the fewest payments that settle the whole group, updated live with no refresh
 - Pay with a QR in peso groups: members save up to 5 InstaPay QRs (GCash, Maya, Landbank or any bank), and the people who owe them pick one and get it with the exact amount filled in
 - Record payments with the GCash, Maya or bank reference number; they count once the receiver confirms them, and cash is marked paid by the person who got it
+- Search expenses by description and filter them by category, payer or date range, with a link that keeps the filters
 - Read a spending summary by category and by month, and download any month as a CSV expense report
 
 Sign-in is with Google or GitHub, and the first sign-in asks for a username and a password. Accounts can be deleted from the account page, which erases your personal data and leaves your past expenses in each group as Deleted user. First-time users get a short guided tour that can be skipped or replayed. The layout uses the full width on desktop and phones, with a system, light or dark theme and full keyboard access.

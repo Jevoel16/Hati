@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { redactUrl } from './analytics.ts';
+import { pagePath } from './api.ts';
+import { describeResults, isDate, readFilters, toQuery } from './expenseFilters.ts';
 import { parseInviteCode } from './invite.ts';
 import {
   liveTransition,
@@ -21,6 +23,7 @@ import {
   currencySymbol,
   describeBalance,
   formatMoney,
+  formatShortDay,
   parseAmount,
   toAmountInput,
 } from './money.ts';
@@ -306,5 +309,54 @@ describe('tour machine', () => {
     assert.equal(step(first, 'replay'), first);
     assert.equal(step(done, 'skip'), done);
     assert.equal(step(skipped, 'start'), skipped);
+  });
+});
+
+describe('formatShortDay', () => {
+  it('writes a date in numbers, month first', () => {
+    assert.equal(formatShortDay('2026-11-30'), '11/30/26');
+    assert.equal(formatShortDay('2027-01-05'), '1/5/27');
+  });
+});
+
+describe('expense filters', () => {
+  const none = { q: '', category: '', paidBy: '', from: '', to: '' } as const;
+  const read = (query: string) => readFilters(new URLSearchParams(query), ['ana', 'ben']);
+
+  it('survives a round trip through the URL', () => {
+    const dates = { from: '2026-12-01', to: '2026-12-31' };
+    const filters = { q: '50% & up', category: 'food', paidBy: 'ben', ...dates } as const;
+    assert.deepEqual(read(toQuery(filters)), filters);
+    assert.equal(toQuery(none), '');
+  });
+
+  it('drops values a hand-edited link got wrong', () => {
+    assert.deepEqual(read('q=%20&category=x&paidBy=zed&from=2026-13-01&to=x&other=1'), none);
+    assert.equal(read(`q=${'a'.repeat(130)}`).q.length, 120);
+    assert.equal(read('q=%20grab%20').q, 'grab');
+  });
+
+  it('accepts only real, complete dates', () => {
+    assert.ok(isDate('2026-12-31'));
+    assert.ok(isDate('2028-02-29'));
+    for (const text of ['', '2026-12', '2026-13-01', '2026-02-29', '2026-12-32', '12/31/2026']) {
+      assert.equal(isDate(text), false, text);
+    }
+  });
+
+  it('says how many expenses are showing', () => {
+    assert.equal(describeResults(0, false), 'No expenses match these filters.');
+    assert.equal(describeResults(1, false), 'Showing 1 matching expense.');
+    assert.equal(
+      describeResults(20, true),
+      'Showing 20 matching expenses. There are more to show.',
+    );
+  });
+});
+
+describe('pagePath', () => {
+  it('adds paging to a path with or without a query', () => {
+    assert.equal(pagePath('/a', 20), '/a?limit=20');
+    assert.equal(pagePath('/a?q=x', 20, 40), '/a?q=x&limit=20&offset=40');
   });
 });
