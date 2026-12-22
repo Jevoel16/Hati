@@ -25,6 +25,9 @@ export function connect(url: string): Db {
     idleTimeout: 10_000,
     // TiDB Cloud only accepts TLS connections.
     ssl: isLocal ? undefined : { minVersion: 'TLSv1.2', rejectUnauthorized: true },
+    // Local MySQL 8 has no TLS, so mysql2 needs this to fetch its password key; on
+    // loopback nobody can swap the key in transit.
+    allowPublicKeyRetrieval: isLocal,
     timezone: 'Z',
     dateStrings: ['DATE'],
     decimalNumbers: true,
