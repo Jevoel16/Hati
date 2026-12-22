@@ -228,6 +228,12 @@ fieldset {
   border-color: var(--muted);
   font-size: 1rem;
 }
+/* Phones: small enough for 11/30/26 to stay inside its button at 360px. */
+@media (max-width: 40rem) {
+  .date-button .button {
+    font-size: 0.75rem;
+  }
+}
 /* Only the picker of this input is used; the button is what people see and press. */
 .date-button input {
   min-width: 0;
