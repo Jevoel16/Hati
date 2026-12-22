@@ -31,7 +31,10 @@ async function findOne(q: Queryable, where: string, value: string) {
 }
 
 export const findById = (q: Queryable, id: string) => findOne(q, 'id', id);
-export const findByEmail = (q: Queryable, email: string) => findOne(q, 'email', email);
+// MySQL's default collation ignores accents ("anä" = "ana"), which would link a look-alike
+// address to someone else's account, so emails are compared byte for byte.
+export const findByEmail = (q: Queryable, email: string) =>
+  findOne(q, 'email COLLATE utf8mb4_bin', email);
 // `column` is one of two literals, never user input.
 export const findByProvider = (q: Queryable, column: ProviderColumn, providerId: string) =>
   findOne(q, column, providerId);

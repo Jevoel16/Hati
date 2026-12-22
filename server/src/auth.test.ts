@@ -192,6 +192,23 @@ describe('auth', { skip }, () => {
     );
   });
 
+  it('never links a look-alike email that differs only by an accent', async () => {
+    const ana = app.client();
+    await app.oauthSignIn(ana, 'ana@example.com', 'google');
+    const lookalike = app.client();
+    const callback = await app.oauthSignIn(lookalike, 'anä@example.com', 'github');
+    const anaId = (await ana.get('/api/auth/me')).body.user.id;
+    // Local MySQL's unique key still treats the two as one address, so the look-alike gets
+    // no account there; TiDB gives it its own. Either way it is never Ana.
+    const other = (await lookalike.get('/api/auth/me')).body;
+    assert.notEqual(other?.user.id, anaId, `callback went to ${callback.location}`);
+
+    const signIn = await app
+      .client()
+      .post('/api/auth/sign-in', { email: 'anä@example.com', password: PASSWORD });
+    assert.equal(signIn.status, 401);
+  });
+
   it('only redirects to paths on this site after sign-in', async () => {
     const safe = await app.oauthSignIn(app.client(), 'ana@example.com', 'google', '/join/ABCDEFGH');
     assert.equal(safe.location, '/join/ABCDEFGH');
