@@ -98,6 +98,12 @@ export async function setCurrency(q: Queryable, id: string, currency: Currency):
   await q.query(`UPDATE ${GROUPS} SET currency = ? WHERE id = ?`, [currency, id]);
 }
 
+// Every write in a group takes this lock first, so its checks (balances, admins, a payment's
+// status) can't be passed by two requests at once.
+export async function lock(q: Queryable, groupId: string): Promise<void> {
+  await q.query(`SELECT id FROM ${GROUPS} WHERE id = ? FOR UPDATE`, [groupId]);
+}
+
 export async function setInviteCode(q: Queryable, id: string, code: string): Promise<void> {
   await q.query(`UPDATE ${GROUPS} SET invite_code = ? WHERE id = ?`, [code, id]);
 }

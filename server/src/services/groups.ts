@@ -128,6 +128,7 @@ export async function previewInvite(ctx: Ctx, user: User, code: string) {
 export async function joinGroup(ctx: Ctx, user: User, code: string): Promise<string> {
   const group = await findJoinableGroup(ctx, code);
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, group.id);
     const membership = await groups.findMembership(tx, group.id, user.id);
     if (membership?.status === 'active') return;
     if (membership) {
@@ -148,6 +149,7 @@ export async function joinGroup(ctx: Ctx, user: User, code: string): Promise<str
 
 export async function renameGroup(ctx: Ctx, user: User, groupId: string, name: string) {
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     await requireAdmin(tx, groupId, user.id);
     await groups.rename(tx, groupId, name);
     await activity.record(tx, {
@@ -162,6 +164,7 @@ export async function renameGroup(ctx: Ctx, user: User, groupId: string, name: s
 // Amounts are never converted, so the currency is locked once anything has been recorded.
 export async function changeCurrency(ctx: Ctx, user: User, groupId: string, currency: Currency) {
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     await requireAdmin(tx, groupId, user.id);
     const group = await requireGroup(tx, groupId);
     if (group.currency === currency) return;
@@ -187,6 +190,7 @@ export async function regenerateInviteCode(ctx: Ctx, user: User, groupId: string
 
 export async function deleteGroup(ctx: Ctx, user: User, groupId: string) {
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     await requireAdmin(tx, groupId, user.id);
     await activity.publish(tx, groupId, 'group_deleted');
     await groups.remove(tx, groupId);
@@ -211,6 +215,7 @@ export async function changeRole(
   role: Role,
 ) {
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     await requireAdmin(tx, groupId, user.id);
     const { target, isOnlyAdmin } = await requireActiveTarget(tx, groupId, targetId);
     if (target.role === role) return;
@@ -229,6 +234,7 @@ export async function changeRole(
 export async function removeMember(ctx: Ctx, user: User, groupId: string, targetId: string) {
   const isSelf = targetId === user.id;
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     if (isSelf) await requireMember(tx, groupId, user.id);
     else await requireAdmin(tx, groupId, user.id);
     const { target, activeCount, isOnlyAdmin } = await requireActiveTarget(tx, groupId, targetId);
@@ -254,6 +260,7 @@ export async function removeMember(ctx: Ctx, user: User, groupId: string, target
 // A group they are alone in goes with them.
 export async function leaveEveryGroup(q: Queryable, user: User): Promise<void> {
   for (const { groupId, name } of await groups.activeMemberships(q, user.id)) {
+    await groups.lock(q, groupId);
     const { target, activeCount, isOnlyAdmin } = await requireActiveTarget(q, groupId, user.id);
     if (activeCount === 1) {
       await activity.publish(q, groupId, 'group_deleted');

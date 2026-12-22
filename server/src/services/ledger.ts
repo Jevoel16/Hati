@@ -95,6 +95,7 @@ async function saveExpense(
   const input = { ...payload, splitType: payload.split.type };
 
   return ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     const membership = await requireMember(tx, groupId, user.id);
     const { currency } = await requireGroup(tx, groupId);
     const members = await groups.listMembers(tx, groupId);
@@ -149,6 +150,7 @@ export const updateExpense = (
 
 export async function deleteExpense(ctx: Ctx, user: User, groupId: string, expenseId: string) {
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     const membership = await requireMember(tx, groupId, user.id);
     const { currency } = await requireGroup(tx, groupId);
     const expense = await ledger.findExpense(tx, groupId, expenseId);
@@ -231,6 +233,7 @@ export async function createSettlement(
   }
   try {
     return await ctx.db.transaction(async (tx) => {
+      await groups.lock(tx, groupId);
       const membership = await requireMember(tx, groupId, user.id);
       requireOwnerOrAdmin(membership, user, [input.fromUser, input.toUser]);
       const status = initialPaymentStatus(recordingSide(user, input));
@@ -276,6 +279,7 @@ export async function reviewSettlement(
   event: PaymentEvent,
 ) {
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     const membership = await requireMember(tx, groupId, user.id);
     const { currency } = await requireGroup(tx, groupId);
     const settlement = await ledger.findSettlement(tx, groupId, settlementId);
@@ -308,6 +312,7 @@ export async function deleteSettlement(
   settlementId: string,
 ) {
   await ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
     const membership = await requireMember(tx, groupId, user.id);
     const { currency } = await requireGroup(tx, groupId);
     const settlement = await ledger.findSettlement(tx, groupId, settlementId);

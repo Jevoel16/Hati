@@ -138,3 +138,11 @@ Short records of the choices that are not obvious from the code.
 - **Why:** the browser holds only the loaded pages, so filtering there could say "no matches" when there are some. In the URL, the filters survive a reload and a member can send the link to the group; the server still checks membership on every request.
 - **Collation:** MySQL 8 ignores letter case by default (`utf8mb4_0900_ai_ci`) and TiDB does not (`utf8mb4_bin`), so the search names the collation. Without it, a search would work locally and miss matches in production.
 - **Trade-off:** the search text shows in the address and the browser history. Page views never include it, because `redactUrl` drops the query string (decision 13). Someone who opens a filtered link while signed out gets the unfiltered list after signing in, since the sign-in redirect keeps only the path. Descriptions saved before this change with separately typed accents are found once they are edited and saved again.
+
+## 22. Writes in a group take a row lock, under read committed
+
+- **Problem:** each write checks first and writes second: leaving needs a zero balance, stepping down needs another admin, a review needs a pending payment. Two requests at the same moment could both pass their checks, so someone left owing money, a group lost its last admin, or a payment ended up both confirmed and rejected.
+- **Options:** a unique or conditional update per rule; a version column with retries; one lock per group.
+- **Choice:** every write in a group first runs `SELECT … FOR UPDATE` on the group's row (`groups.lock`), and transactions use `READ COMMITTED`.
+- **Why:** one lock covers every rule, including ones added later, without a schema change. Read committed matters as much as the lock: under repeatable read, a write that waited for the lock could still read the snapshot from before the write it waited for, on TiDB as well as MySQL.
+- **Trade-off:** writes in the same group run one after another. Groups are small and writes are short, so the wait is milliseconds; writes in different groups don't wait on each other.

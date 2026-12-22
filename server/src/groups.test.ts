@@ -450,3 +450,89 @@ describe('entries of someone who left', { skip }, () => {
     }
   });
 });
+
+// Each pair runs at the same moment, several times, because a race only shows up sometimes.
+describe('two changes at the same moment', { skip }, () => {
+  const ROUNDS = 8;
+  let app: Awaited<ReturnType<typeof startTestApp>>;
+  let ana: Person, ben: Person;
+  before(async () => {
+    app = await startTestApp();
+    [ana, ben] = (await Promise.all(
+      ['ana', 'ben'].map((name) => app.signUp(`${name}@example.com`)),
+    )) as [Person, Person];
+  });
+  after(() => app.stop());
+
+  async function pairGroup(name: string) {
+    const groupId = (await ana.client.post('/api/groups', { name })).body.id as string;
+    const { inviteCode } = (await ana.client.get(`/api/groups/${groupId}`)).body;
+    await ben.client.post(`/api/invites/${inviteCode}/join`);
+    return { group: (path = '') => `/api/groups/${groupId}${path}`, inviteCode };
+  }
+
+  it('nobody leaves owing money because of an expense added as they left', async () => {
+    const { group, inviteCode } = await pairGroup('Leave race');
+    for (let i = 0; i < ROUNDS; i++) {
+      const [leave, add] = await Promise.all([
+        ben.client.request('DELETE', group(`/members/${ben.id}`)),
+        ana.client.post(group('/expenses'), {
+          description: `Round ${i}`,
+          amountCentavos: 1000,
+          category: 'food',
+          spentOn: '2026-11-01',
+          paidBy: ana.id,
+          split: { type: 'equal', participants: [ana.id, ben.id] },
+        }),
+      ]);
+      const { balances } = (await ana.client.get(group('/balances'))).body;
+      const benNet = balances.find((b: { userId: string }) => b.userId === ben.id).netCentavos;
+      if (leave.status === 204) {
+        assert.equal(add.status, 400);
+        assert.equal(benNet, 0);
+        await ben.client.post(`/api/invites/${inviteCode}/join`);
+      } else {
+        assert.equal(add.status, 201);
+        await ana.client.post(group('/settlements'), {
+          fromUser: ben.id,
+          toUser: ana.id,
+          amountCentavos: -benNet,
+          settledOn: '2026-11-02',
+          referenceNo: null,
+        });
+      }
+    }
+  });
+
+  it('a group always keeps an admin when two admins step down together', async () => {
+    for (let i = 0; i < ROUNDS; i++) {
+      const { group } = await pairGroup(`Admins ${i}`);
+      await ana.client.request('PATCH', group(`/members/${ben.id}`), { role: 'admin' });
+      await Promise.all([
+        ana.client.request('PATCH', group(`/members/${ben.id}`), { role: 'member' }),
+        ben.client.request('PATCH', group(`/members/${ana.id}`), { role: 'member' }),
+      ]);
+      const { members } = (await ana.client.get(group())).body;
+      assert.equal(members.filter((m: { role: string }) => m.role === 'admin').length, 1);
+    }
+  });
+
+  it('a payment is either confirmed or rejected, never both', async () => {
+    const { group } = await pairGroup('Review race');
+    for (let i = 0; i < ROUNDS; i++) {
+      const created = await ana.client.post(group('/settlements'), {
+        fromUser: ana.id,
+        toUser: ben.id,
+        amountCentavos: 100,
+        settledOn: '2026-11-02',
+        referenceNo: `GCASH${String(i).padStart(8, '0')}`,
+      });
+      const review = (event: string) =>
+        ben.client.post(group(`/settlements/${created.body.id}/${event}`));
+      const statuses = (await Promise.all([review('confirm'), review('reject')])).map(
+        (r) => r.status,
+      );
+      assert.deepEqual(statuses.sort(), [204, 409]);
+    }
+  });
+});

@@ -46,6 +46,9 @@ export function connect(url: string): Db {
       for (let attempt = 1; ; attempt++) {
         const connection = await pool.getConnection();
         try {
+          // Each statement reads the latest commit, so a write that waited for a group lock
+          // sees what the write before it saved (repeatable read would show the older snapshot).
+          await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
           await connection.beginTransaction();
           const result = await fn(wrap(connection));
           await connection.commit();
