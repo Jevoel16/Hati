@@ -615,3 +615,26 @@ figcaption {
   align-items: center;
   gap: var(--s2);
 }
+
+/* Privacy page: the cookie and storage table. Names wrap so it fits a 360px screen. */
+.storage {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+}
+.storage :is(th, td) {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-top: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.storage thead th {
+  border-top: 0;
+}
+.storage tbody th {
+  width: 34%;
+  font-weight: inherit;
+}
+.storage code {
+  overflow-wrap: anywhere;
+}

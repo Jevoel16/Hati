@@ -109,7 +109,7 @@
         <h1>Privacy</h1>
         <p class="lede">
           What Hati stores about you, who can see it, how long it is kept and how to delete it. Last
-          updated 9 December 2026.
+          updated 23 December 2026.
         </p>
       </div>
       <div class="statement">
@@ -120,7 +120,8 @@
               Hati is a student project run by
               <a href="https://github.com/Jevoel16">Sprucetrap</a>, who is responsible for the data
               it keeps. It records shared expenses only. It never moves money, shows no ads and
-              sells nothing to anyone.
+              sells nothing to anyone. For anything about your data, email
+              <a href="mailto:sprucetrap16@gmail.com">sprucetrap16@gmail.com</a>.
             </p>
           </div>
         </section>
@@ -145,9 +146,27 @@
                 number of your wallet or bank, so add only the ones you want others to pay into.
               </li>
               <li>
-                One session per device you sign in on, with when it was last used, and for a day,
-                how many requests came from your account or IP address each minute, to slow down
-                password guessing and spam.
+                One session per device you sign in on, with when it was last used, and for up to two
+                days, how many requests came from your account or IP address each minute.
+              </li>
+            </ul>
+          </div>
+        </section>
+        <section>
+          <h2>Why Hati may use it</h2>
+          <div>
+            <ul>
+              <li>
+                Your account, your sessions and what your groups record: Hati can’t give you the
+                service you signed up for without them.
+              </li>
+              <li>
+                Payment QRs: your choice. Hati works without them, and you can remove them on the
+                account page at any time.
+              </li>
+              <li>
+                Request counts and page views: Hati’s interest in stopping password guessing and
+                spam, and in knowing which pages get visits.
               </li>
             </ul>
           </div>
@@ -158,7 +177,9 @@
             <p>
               The members of a group see each other’s names, and everything recorded in that group.
               They don’t see your email. Someone who owes you sees one payment QR of yours, the one
-              they pick, with the amount filled in. Nobody outside a group can see anything in it.
+              they pick, with the amount filled in. Someone signed in who has a group’s invite code
+              sees its name and how many members it has. Nobody else outside a group can see
+              anything in it.
             </p>
           </div>
         </section>
@@ -169,7 +190,8 @@
               <li>
                 Vercel hosts the site and the server, keeps short request logs, and counts page
                 views with Web Analytics, which uses no cookies. Group ids, invite codes and query
-                strings are removed from the address before a page view is sent.
+                strings are removed from the address before a page view is sent. If your browser
+                sends Global Privacy Control or Do Not Track, the visit isn’t counted.
               </li>
               <li>TiDB Cloud holds the database.</li>
               <li>
@@ -182,10 +204,44 @@
           <h2>Cookies and storage</h2>
           <div>
             <p>
-              Hati sets one cookie to keep you signed in, and a second for up to 10 minutes while
-              you sign in with Google or GitHub. Scripts can’t read either one. Your theme choice is
-              saved in your browser’s local storage and never leaves your device.
+              Everything Hati keeps in your browser is in this table. Page scripts can’t read the
+              two cookies, and nothing here is used for ads or tracking.
             </p>
+            <table class="storage">
+              <caption class="visually-hidden">
+                Cookies and local storage Hati uses
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">What it does</th>
+                  <th scope="col">How long it lasts</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>__Host-hati_session</code> cookie</th>
+                  <td>Keeps you signed in</td>
+                  <td>
+                    30 days, renewed while you use Hati. It stops working after 7 days without use,
+                    and signing out deletes it.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>hati_oauth</code> cookie</th>
+                  <td>Checks that a Google or GitHub sign-in was started by you</td>
+                  <td>Up to 10 minutes, deleted when you come back to Hati</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>hati-theme</code> local storage</th>
+                  <td>Remembers Light or Dark, only if you pick one</td>
+                  <td>
+                    Until you pick System or clear your browser’s data. Signing out leaves it, and
+                    it never leaves your device.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
         <section>
@@ -193,7 +249,7 @@
           <div>
             <ul>
               <li>A session ends after 7 days without use, or when you sign out.</li>
-              <li>Request counts are deleted after a day.</li>
+              <li>Request counts are deleted within two days.</li>
               <li>
                 A group’s records stay until an admin deletes the group. Leaving a group doesn’t
                 remove what you recorded in it, so the other members’ balances still add up.
@@ -223,18 +279,16 @@
           <h2>Your rights</h2>
           <div>
             <p>
-              Under the Philippine Data Privacy Act of 2012 you can ask what Hati holds about you,
-              have it corrected, get a copy, object to its use and have it erased. Any group member
-              can download a month of the group’s expenses and payments as a CSV from the group
-              page.
+              Under the Philippine Data Privacy Act of 2012 you can be told what Hati holds about
+              you and how it is used, see it, have it corrected, get a copy, object to its use and
+              have it erased. Any group member can download a month of the group’s expenses and
+              payments as a CSV from the group page.
             </p>
             <p>
-              For anything else,
-              <a href="https://github.com/Jevoel16/Hati/issues/new">open an issue on GitHub</a>. Say
-              what you want done, but leave out your email and other personal details: the reply
-              will explain how to show the account is yours. You’ll need a free GitHub account. If
-              you aren’t satisfied with the answer, you can complain to the
-              <a href="https://privacy.gov.ph">National Privacy Commission</a>.
+              For anything else, email
+              <a href="mailto:sprucetrap16@gmail.com">sprucetrap16@gmail.com</a> from the address on
+              your account, so I can tell it’s yours. If you aren’t satisfied with the answer, you
+              can complain to the <a href="https://privacy.gov.ph">National Privacy Commission</a>.
             </p>
           </div>
         </section>
@@ -263,7 +317,8 @@
       </nav>
       <p>
         Built by <a href="https://github.com/Jevoel16">Sprucetrap</a>. Source-available under the
-        <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>.
+        <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>. Your
+        theme choice is saved in this browser.
       </p>
     </footer>
     <script type="module" src="/src/landing.ts"></script>

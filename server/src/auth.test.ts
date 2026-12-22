@@ -108,6 +108,28 @@ describe('auth', { skip }, () => {
     assert.equal(await replay.json(), null);
   });
 
+  // The privacy page lists these names and lifetimes in its cookie table.
+  it('sets only the cookies the privacy page lists, and sign-out leaves none', async () => {
+    const c = app.client();
+    const names = () =>
+      c
+        .cookieHeader()
+        .split('; ')
+        .filter(Boolean)
+        .map((v) => v.split('=')[0]);
+    const start = await c.get('/api/auth/google/start');
+    assert.deepEqual(names(), ['hati_oauth']);
+    assert.match(start.headers.getSetCookie()[0]!, /Max-Age=600;/);
+
+    const callback = await app.oauthSignIn(c, 'ana@example.com');
+    assert.deepEqual(names(), ['hati_session']);
+    const session = callback.headers.getSetCookie().find((v) => v.startsWith('hati_session='));
+    assert.match(session ?? '', /Max-Age=2592000;/);
+
+    await c.post('/api/auth/sign-out');
+    assert.deepEqual(names(), []);
+  });
+
   it('changing the password needs the current one and signs out other sessions', async () => {
     const { client: first } = await app.signUp('ben@example.com');
     const second = app.client();
