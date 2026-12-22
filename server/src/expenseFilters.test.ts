@@ -31,6 +31,8 @@ describe('expense filters', { skip }, () => {
       ['grab food', 'food', ana.id, '2026-12-01'],
       ['Peña dinner', 'food', ben.id, '2026-12-31'],
       ['100% juice_box', 'groceries', ana.id, '2027-01-01'],
+      // The accent is a separate character here, as in text pasted from macOS.
+      ['Cafe\u0301 run', 'fun', ana.id, '2027-02-01'],
     ] as const;
     for (const [description, category, paidBy, spentOn] of entries) {
       const created = await ana.client.post(group('/expenses'), {
@@ -56,6 +58,12 @@ describe('expense filters', { skip }, () => {
   it('ignores accents, however they were typed', async () => {
     for (const q of ['pena', 'pe\u00f1a', 'pen\u0303a']) {
       assert.deepEqual(await found({ q }), ['Peña dinner'], q);
+    }
+  });
+
+  it('finds a description saved with a separate accent character', async () => {
+    for (const q of ['cafe', 'caf\u00e9', 'cafe\u0301']) {
+      assert.deepEqual(await found({ q }), ['Caf\u00e9 run'], q);
     }
   });
 

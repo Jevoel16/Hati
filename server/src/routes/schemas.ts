@@ -45,8 +45,12 @@ export const newGroup = groupName.extend({ currency: currency.default('PHP') });
 export const groupCurrency = z.object({ currency });
 export const role = z.object({ role: z.enum(['admin', 'member']) });
 
+// NFC joins a letter and a separately typed accent. LIKE compares one character at a time, so
+// descriptions and the text that searches them have to use the same form.
+const searchable = z.string().normalize('NFC').trim();
+
 export const expense = z.object({
-  description: z.string().trim().min(1).max(120),
+  description: searchable.min(1).max(120),
   amountCentavos: amount,
   category: z.enum(CATEGORIES),
   spentOn: date,
@@ -102,8 +106,7 @@ export const page = z.object({
 });
 
 export const expenseList = page.extend({
-  // NFC joins a letter and a separately typed accent, which LIKE would compare one by one.
-  q: z.string().normalize('NFC').trim().min(1).max(120).optional(),
+  q: searchable.min(1).max(120).optional(),
   category: z.enum(CATEGORIES).optional(),
   paidBy: id.optional(),
   month: month.optional(),
