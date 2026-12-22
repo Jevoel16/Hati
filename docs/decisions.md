@@ -134,7 +134,7 @@ Short records of the choices that are not obvious from the code.
 
 - **Problem:** the expense list loads 20 at a time with no search, so an old entry is found only by paging back to it.
 - **Options:** filter the loaded rows in the browser; filter on the server and keep the filters in the page; filter on the server and keep them in the URL.
-- **Choice:** `GET /groups/:id/expenses` takes `q`, `category`, `paidBy` and `month`, and the Expenses tab reads them from its own address.
+- **Choice:** `GET /groups/:id/expenses` takes `q`, `category`, `paidBy`, `from` and `to`, and the Expenses tab reads them from its own address. Dates are a range rather than a month, because it also covers a week or a trip, and some browsers have no month picker.
 - **Why:** the browser holds only the loaded pages, so filtering there could say "no matches" when there are some. In the URL, the filters survive a reload and a member can send the link to the group; the server still checks membership on every request.
 - **Collation:** MySQL 8 ignores letter case by default (`utf8mb4_0900_ai_ci`) and TiDB does not (`utf8mb4_bin`), so the search names the collation. Without it, a search would work locally and miss matches in production.
 - **Trade-off:** the search text shows in the address and the browser history. Page views never include it, because `redactUrl` drops the query string (decision 13). Someone who opens a filtered link while signed out gets the unfiltered list after signing in, since the sign-in redirect keeps only the path. Descriptions saved before this change with separately typed accents are found once they are edited and saved again.

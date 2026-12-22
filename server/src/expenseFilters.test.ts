@@ -73,8 +73,19 @@ describe('expense filters', { skip }, () => {
     assert.deepEqual(await found({ q: '!' }), []);
   });
 
-  it('keeps a month to its own days', async () => {
-    assert.deepEqual(await found({ month: '2026-12' }), ['Peña dinner', 'grab food']);
+  it('includes both ends of a date range', async () => {
+    const december = { from: '2026-12-01', to: '2026-12-31' };
+    assert.deepEqual(await found(december), ['Peña dinner', 'grab food']);
+    assert.deepEqual(await found({ from: '2026-12-31', to: '2026-12-31' }), ['Peña dinner']);
+  });
+
+  it('leaves the range open where a date is missing', async () => {
+    assert.deepEqual(await found({ from: '2027-01-01' }), ['100% juice_box', 'Caf\u00e9 run']);
+    assert.deepEqual(await found({ to: '2026-12-01' }), ['Grab to airport', 'grab food']);
+  });
+
+  it('matches nothing when the range ends before it starts', async () => {
+    assert.deepEqual(await found({ from: '2026-12-31', to: '2026-12-01' }), []);
   });
 
   it('filters by category, and by a payer who left', async () => {
@@ -84,7 +95,8 @@ describe('expense filters', { skip }, () => {
   });
 
   it('combines every filter', async () => {
-    const all = { q: 'grab', category: 'food', paidBy: ana.id, month: '2026-12' };
+    const dates = { from: '2026-11-30', to: '2026-12-31' };
+    const all = { q: 'grab', category: 'food', paidBy: ana.id, ...dates };
     assert.deepEqual(await found(all), ['grab food']);
     assert.deepEqual(await found({ ...all, category: 'rent' }), []);
   });
@@ -99,8 +111,9 @@ describe('expense filters', { skip }, () => {
   });
 
   it('refuses filters it does not understand', async () => {
-    const bad = ['q=', 'q=%20', `q=${'a'.repeat(121)}`, 'category=x', 'paidBy=x', 'month=2026-13'];
-    for (const query of bad) {
+    const badText = ['q=', 'q=%20', `q=${'a'.repeat(121)}`, 'category=x', 'paidBy=x'];
+    const badDates = ['from=', 'from=2026-13-01', 'to=2026-02-30'];
+    for (const query of [...badText, ...badDates]) {
       assert.equal((await ana.client.get(group(`/expenses?${query}`))).status, 400, query);
     }
   });

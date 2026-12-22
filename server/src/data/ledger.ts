@@ -23,7 +23,8 @@ export type ExpenseFilters = {
   q?: string;
   category?: Category;
   paidBy?: string;
-  month?: string;
+  from?: string;
+  to?: string;
 };
 export type Settlement = {
   id: string;
@@ -150,9 +151,13 @@ function expenseConditions(groupId: string, filters: ExpenseFilters) {
     clauses.push('paid_by = ?');
     params.push(filters.paidBy);
   }
-  if (filters.month) {
-    clauses.push('spent_on >= ? AND spent_on < DATE_ADD(?, INTERVAL 1 MONTH)');
-    params.push(`${filters.month}-01`, `${filters.month}-01`);
+  if (filters.from) {
+    clauses.push('spent_on >= ?');
+    params.push(filters.from);
+  }
+  if (filters.to) {
+    clauses.push('spent_on <= ?');
+    params.push(filters.to);
   }
   return { where: clauses.join(' AND '), params };
 }
