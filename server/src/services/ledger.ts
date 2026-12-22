@@ -227,13 +227,17 @@ export async function createSettlement(
       requireOwnerOrAdmin(membership, user, [input.fromUser, input.toUser]);
       const status = initialPaymentStatus(recordingSide(user, input));
       const { currency } = await requireGroup(tx, groupId);
-      // People who left can still be paid back, so any past or present member is accepted.
       const members = await groups.listMembers(tx, groupId);
       const from = members.find((m) => m.userId === input.fromUser);
       const to = members.find((m) => m.userId === input.toUser);
       if (!from || !to) {
         const message = 'Both people must belong to the group.';
         throw badRequest(message, { toUser: message });
+      }
+      // They left at zero, so a new payment would move a balance they can no longer see.
+      const left = [from, to].find((m) => m.status !== 'active');
+      if (left) {
+        throw conflict(`${left.name} has left the group, so no new payment can include them.`);
       }
       const id = await ledger.insertSettlement(tx, groupId, user.id, input, status);
       const amount = formatMoney(input.amountCentavos, currency);

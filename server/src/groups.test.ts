@@ -379,6 +379,14 @@ describe('entries of someone who left', { skip }, () => {
       assert.equal(removeExpense.status, 409);
       const removePayment = await ana!.client.request('DELETE', group(`/settlements/${paymentId}`));
       assert.equal(removePayment.status, 409);
+      const newPayment = await ana!.client.request('POST', group('/settlements'), {
+        fromUser: ben!.id,
+        toUser: ana!.id,
+        amountCentavos: 300,
+        settledOn: '2026-11-03',
+        referenceNo: null,
+      });
+      assert.equal(newPayment.status, 409);
 
       const { balances } = (await ana!.client.get(group('/balances'))).body;
       const benNet = balances.find((b: { userId: string }) => b.userId === ben!.id).netCentavos;

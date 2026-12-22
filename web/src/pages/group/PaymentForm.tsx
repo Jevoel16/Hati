@@ -30,7 +30,9 @@ export function PaymentForm({
   const me = useUser();
   const { currency } = group;
   const [submission, run] = useSubmission();
-  const others = group.members.filter((m) => m.userId !== me.id);
+  // The server refuses a new payment with someone who left, so they aren't offered.
+  const current = group.members.filter((m) => m.status === 'active');
+  const others = current.filter((m) => m.userId !== me.id);
   const [fromUser, setFromUser] = useState(prefill?.fromUser ?? me.id);
   const [toUser, setToUser] = useState(prefill?.toUser ?? others[0]?.userId ?? '');
   const [amount, setAmount] = useState(
@@ -69,7 +71,7 @@ export function PaymentForm({
     ).then((ok) => ok && onSaved());
   };
 
-  const options = group.members.map((m) => (
+  const options = current.map((m) => (
     <option key={m.userId} value={m.userId}>
       {m.userId === me.id ? `${m.name} (you)` : m.name}
     </option>

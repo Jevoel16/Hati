@@ -353,6 +353,7 @@ Categories: `rent`, `utilities`, `groceries`, `food`, `transport`, `supplies`, `
 - Recorded by the payer: `pending`, and `referenceNo` is required (6 to 32 letters or digits; spaces and dashes are dropped). Without it the answer is `400` with `fields.referenceNo`, because cash can only be marked paid by the person who got it.
 - Recorded by an admin for two other people: `pending` with a reference number, `confirmed` without one.
 - `400` with `fields.referenceNo` when the same reference number is already on another payment in the group.
+- `409` when the payer or the receiver has left the group, since they left at zero and can no longer see it.
 
 `POST /groups/:id/settlements/:settlementId/confirm` and `.../reject` → `204` (the receiver; an admin only once the receiver has left). `403` for anyone else, `409` when the payment is no longer pending.
 
