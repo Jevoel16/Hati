@@ -246,11 +246,13 @@ export async function removeMember(ctx: Ctx, user: User, groupId: string, target
 
     const status = transitionMember(target.status, isSelf ? 'leave' : 'remove');
     await groups.updateMember(tx, groupId, targetId, { role: 'member', status });
+    // They have seen the invite code, so it has to change or they could walk back in.
+    if (!isSelf) await groups.setInviteCode(tx, groupId, newInviteCode());
     await activity.record(tx, {
       groupId,
       actorId: user.id,
       action: isSelf ? 'member_left' : 'member_removed',
-      summary: isSelf ? 'left the group' : `removed ${target.name}`,
+      summary: isSelf ? 'left the group' : `removed ${target.name} and changed the invite code`,
     });
   });
 }

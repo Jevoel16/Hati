@@ -331,6 +331,15 @@ describe('groups, expenses and live updates', { skip }, () => {
     assert.equal((await ana.client.get(group())).body.role, 'member');
   });
 
+  it('changes the invite code when an admin removes someone, so they stay out', async () => {
+    const { inviteCode: before } = (await ben.client.get(group())).body;
+    await dan.client.post(`/api/invites/${before}/join`);
+    const removed = await ben.client.request('DELETE', group(`/members/${dan.id}`));
+    assert.equal(removed.status, 204);
+    assert.equal((await dan.client.post(`/api/invites/${before}/join`)).status, 404);
+    assert.notEqual((await ben.client.get(group())).body.inviteCode, before);
+  });
+
   it('lets an admin delete the group', async () => {
     assert.equal((await ana.client.request('DELETE', group())).status, 403);
     assert.equal((await ben.client.request('DELETE', group())).status, 204);

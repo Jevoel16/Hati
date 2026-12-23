@@ -27,7 +27,7 @@ A new Google or GitHub account starts in `password_pending` and finishes setup w
 | `active` | `remove` | `left`     |
 | `left`   | `rejoin` | `active`   |
 
-Guards checked before `leave` and `remove`: the balance is zero, and the group keeps at least one admin.
+Guards checked before `leave` and `remove`: the balance is zero, no payment to or from the person is pending, and the group keeps at least one admin. `remove` also replaces the group's invite code.
 
 ## Payment
 

@@ -57,6 +57,7 @@ Short records of the choices that are not obvious from the code.
 
 - **Choice:** leaving sets the membership status to `left`; the row stays.
 - **Why:** old expenses still refer to that person. A member can only leave or be removed with a zero balance.
+- **Coming back:** someone who left can rejoin with the invite code. Removing someone changes the code, because they have seen it.
 
 ## 11. One package, no workspaces
 

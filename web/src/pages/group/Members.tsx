@@ -80,7 +80,9 @@ function MemberRow({ member }: { member: Member }) {
   const setRole = (role: Member['role']) =>
     void run(() => api('PATCH', path, { role })).then((ok) => ok && refresh());
   const remove = () => {
-    const question = isSelf ? `Leave ${group.name}?` : `Remove ${member.name} from the group?`;
+    const question = isSelf
+      ? `Leave ${group.name}?`
+      : `Remove ${member.name} from the group? The invite code changes too, so the old link stops working.`;
     if (!window.confirm(question)) return;
     void run(() => api('DELETE', path)).then((ok) => {
       if (!ok) return;
