@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { asksNotToBeTracked, beforeSend, redactUrl, type PrivacySignals } from './analytics.ts';
-import { pagePath } from './api.ts';
+import { api, pagePath } from './api.ts';
 import { describeResults, isDate, readFilters, toQuery } from './expenseFilters.ts';
 import { parseInviteCode } from './invite.ts';
 import {
@@ -28,6 +28,38 @@ import {
   toAmountInput,
 } from './money.ts';
 import { parseTheme } from './theme.ts';
+
+describe('api', () => {
+  const realFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+  // Answers 200, sends half the body, then fails.
+  const cutOffWith = (error: Error) => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"items":['));
+        controller.error(error);
+      },
+    });
+    globalThis.fetch = async () => new Response(body);
+  };
+
+  it('a reply cancelled halfway is a cancelled request, not an empty result', async () => {
+    cutOffWith(new DOMException('Aborted', 'AbortError'));
+    await assert.rejects(api('GET', '/groups'), { name: 'AbortError' });
+  });
+
+  it('a reply cut off halfway reports a connection problem', async () => {
+    cutOffWith(new TypeError('terminated'));
+    await assert.rejects(api('GET', '/groups'), { code: 'offline' });
+  });
+
+  it('an error without JSON still gets a message', async () => {
+    globalThis.fetch = async () => new Response('Bad gateway', { status: 502 });
+    await assert.rejects(api('GET', '/groups'), { status: 502, code: 'unknown' });
+  });
+});
 
 describe('parseAmount', () => {
   it('turns typed pesos into centavos without float errors', () => {

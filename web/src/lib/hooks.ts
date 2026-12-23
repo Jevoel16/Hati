@@ -26,7 +26,9 @@ export function useRemote<T>(path: string, refreshKey = 0): [Remote<T>, () => vo
   useEffect(() => {
     const controller = new AbortController();
     api<T>('GET', path, undefined, controller.signal)
-      .then((data) => dispatch({ type: 'loaded', data }))
+      .then((data) => {
+        if (!controller.signal.aborted) dispatch({ type: 'loaded', data });
+      })
       .catch((error) => {
         if (!controller.signal.aborted) dispatch({ type: 'failed', ...toFailure(error) });
       });
@@ -145,7 +147,9 @@ export function usePagedList<T>(path: string, refreshKey = 0) {
     moreDispatch({ type: 'reset' });
     const controller = new AbortController();
     api<Page<T>>('GET', pagePath(path, PAGE_SIZE), undefined, controller.signal)
-      .then((data) => dispatch({ type: 'loaded', data }))
+      .then((data) => {
+        if (!controller.signal.aborted) dispatch({ type: 'loaded', data });
+      })
       .catch((error) => {
         if (!controller.signal.aborted) dispatch({ type: 'failed', ...toFailure(error) });
       });

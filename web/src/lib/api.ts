@@ -33,7 +33,12 @@ export async function api<T>(
     throw OFFLINE;
   }
   if (response.status === 204) return undefined as T;
-  const payload = await response.json().catch(() => null);
+  const payload = await response.json().catch((error: unknown) => {
+    if (!response.ok) return null;
+    // The reply was cut off: cancelled, or the connection dropped. It is not an empty result.
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    throw OFFLINE;
+  });
   if (!response.ok) {
     const error = payload?.error;
     throw new ApiError(
