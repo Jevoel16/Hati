@@ -112,6 +112,17 @@ describe('groups, expenses and live updates', { skip }, () => {
     assert.equal(await netOf(ana), 666);
   });
 
+  it('keeps the leftover centavo with the same person, whatever order the split is sent in', async () => {
+    const sharesAfter = async (participants: string[]) => {
+      const split = { type: 'equal', participants };
+      const path = group(`/expenses/${firstExpenseId}`);
+      assert.equal((await ana.client.request('PUT', path, expense({ split }))).status, 204);
+      return [await netOf(ana), await netOf(ben), await netOf(cara)];
+    };
+    assert.deepEqual(await sharesAfter([cara.id, ben.id, ana.id]), [666, -333, -333]);
+    assert.deepEqual(await sharesAfter([ben.id, cara.id, ana.id]), [666, -333, -333]);
+  });
+
   it('splits by percentage', async () => {
     const created = await ben.client.post(
       group('/expenses'),

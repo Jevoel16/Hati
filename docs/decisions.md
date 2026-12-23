@@ -29,7 +29,7 @@ Short records of the choices that are not obvious from the code.
 
 ## 5. Money is integer centavos
 
-- **Choice:** amounts are stored and computed as whole centavos (since decision 16, the smallest unit of the group's currency). Leftover centavos in an equal split go to the first people in the list; in a percentage split they go to the largest remainders.
+- **Choice:** amounts are stored and computed as whole centavos (since decision 16, the smallest unit of the group's currency). Leftover centavos in an equal split go to the members who joined first; in a percentage split they go to the largest remainders.
 - **Why:** floats cannot represent amounts like 0.10 exactly. With integers, the shares of an expense always sum to its amount and all balances always sum to zero (the code throws if they do not).
 
 ## 6. "Fewest payments" is a greedy algorithm

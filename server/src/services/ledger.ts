@@ -47,11 +47,16 @@ function toBasisPoints(percent: number): number {
   return basisPoints;
 }
 
-function buildShares(amountCentavos: number, split: SplitInput): Share[] {
+// `memberIds` (oldest member first) fixes who gets the leftover centavos of an equal split, so
+// saving an expense again never moves one to someone else.
+function buildShares(amountCentavos: number, split: SplitInput, memberIds: string[]): Share[] {
   try {
     switch (split.type) {
       case 'equal':
-        return splitEqually(amountCentavos, split.participants);
+        return splitEqually(
+          amountCentavos,
+          [...split.participants].sort((a, b) => memberIds.indexOf(a) - memberIds.indexOf(b)),
+        );
       case 'exact':
         return splitExact(amountCentavos, split.shares);
       case 'percent':
@@ -91,7 +96,6 @@ async function saveExpense(
   payload: ExpensePayload,
   expenseId?: string,
 ): Promise<string> {
-  const shares = buildShares(payload.amountCentavos, payload.split);
   const input = { ...payload, splitType: payload.split.type };
 
   return ctx.db.transaction(async (tx) => {
@@ -99,6 +103,8 @@ async function saveExpense(
     const membership = await requireMember(tx, groupId, user.id);
     const { currency } = await requireGroup(tx, groupId);
     const members = await groups.listMembers(tx, groupId);
+    const memberIds = members.map((m) => m.userId);
+    const shares = buildShares(payload.amountCentavos, payload.split, memberIds);
     requireActiveMembers(members, [payload.paidBy], 'paidBy');
     requireActiveMembers(
       members,
