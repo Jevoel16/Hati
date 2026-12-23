@@ -206,7 +206,7 @@ export function BalancesTab() {
                           </p>
                         ) : (
                           <span className="row">
-                            {hasQr(p.toUser) && (
+                            {hasQr(p.toUser) && [p.fromUser, p.toUser].includes(me.id) && (
                               <button
                                 type="button"
                                 className="button button--quiet"

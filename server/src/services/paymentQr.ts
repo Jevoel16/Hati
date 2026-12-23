@@ -53,7 +53,8 @@ export async function removeOwnQr(ctx: Ctx, user: User, id: string) {
   await users.removePaymentQr(ctx.db, user.id, id);
 }
 
-// Every QR the payee saved, each with the amount from the group's current settle-up plan.
+// Every QR the payee saved, each with the amount from the group's current settle-up plan. Only
+// the two people in that payment may see them, since the text holds the payee's account number.
 export async function getPaymentQr(
   ctx: Ctx,
   user: User,
@@ -62,6 +63,7 @@ export async function getPaymentQr(
   toUser: string,
 ) {
   await requireMember(ctx.db, groupId, user.id);
+  if (user.id !== fromUser && user.id !== toUser) throw notFound('Payment');
   // QR Ph (InstaPay) carries pesos only, so other currencies have no payment QR.
   if ((await requireGroup(ctx.db, groupId)).currency !== 'PHP') throw notFound('Payment QR');
   const { balances } = await groupBalances(ctx.db, groupId);

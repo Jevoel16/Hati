@@ -103,6 +103,14 @@ describe('payment QRs', { skip }, () => {
     }
   });
 
+  it('shows the QRs only to the two people in the payment', async () => {
+    const { inviteCode } = (await ana.client.get(`/api/groups/${groupId}`)).body;
+    const cara = await app.signUp('qr_cara@example.com');
+    await cara.client.post(`/api/invites/${inviteCode}/join`);
+    assert.equal((await cara.client.get(qrPath(ben.id, ana.id))).status, 404);
+    assert.equal((await ana.client.get(qrPath(ben.id, ana.id))).status, 200);
+  });
+
   it('answers 404 with no such payment, no QR, or for a non-member', async () => {
     assert.equal((await ben.client.get(qrPath(ana.id, ben.id))).status, 404);
     assert.equal((await outsider.client.get(qrPath(ben.id, ana.id))).status, 404);

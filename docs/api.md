@@ -213,7 +213,7 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 
 Balances and `payments` count confirmed payments only. `pending` lists payments still waiting for the receiver, so the page can show them instead of asking for a second payment.
 
-`GET /groups/:id/payment-qr?from=<userId>&to=<userId>` returns every QR the payee saved, each with the exact amount of that settle-up payment filled in, so the payer can pick one. The amount comes from the current `payments` above, never from the request. `404` when there is no such payment, the payee has no payment QR, or the group is not in pesos (QR Ph carries pesos only).
+`GET /groups/:id/payment-qr?from=<userId>&to=<userId>` returns every QR the payee saved, each with the exact amount of that settle-up payment filled in, so the payer can pick one. Only the payer and the payee of that payment can ask for it. The amount comes from the current `payments` above, never from the request. `404` when there is no such payment, you are not one of its two people, the payee has no payment QR, or the group is not in pesos (QR Ph carries pesos only).
 
 ```json
 {
