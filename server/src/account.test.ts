@@ -56,7 +56,7 @@ describe('account deletion', { skip }, () => {
     assert.equal((await deleteAna({ currentPassword: 'not-it' })).status, 400);
     const deleted = await deleteAna({ currentPassword: PASSWORD });
     assert.equal(deleted.status, 204);
-    assert.equal(deleted.headers.get('clear-site-data'), '"cache", "cookies"');
+    assert.equal(deleted.headers.get('clear-site-data'), '"cache"');
 
     const replay = await fetch(`${app.baseUrl}/api/auth/me`, { headers: { cookie: oldCookie } });
     assert.equal(await replay.json(), null);

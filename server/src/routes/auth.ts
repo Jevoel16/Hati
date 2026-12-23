@@ -90,10 +90,11 @@ export function authRoutes(ctx: Ctx): Router {
     res.status(204).end();
   });
 
-  // Also drops the HTTP cache. Storage is kept: it only holds the theme choice.
+  // Also drops the HTTP cache. Never "cookies" here: browsers apply that to the whole domain, so
+  // it would sign people out of every other *.jevoelorbilla.dev site.
   const endSession = (res: Response) => {
     res.clearCookie(sessionCookieName(config), sessionCookieBase(config));
-    res.set('Clear-Site-Data', '"cache", "cookies"');
+    res.set('Clear-Site-Data', '"cache"');
     res.status(204).end();
   };
 

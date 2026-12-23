@@ -102,7 +102,7 @@ describe('auth', { skip }, () => {
     const stolenCookie = c.cookieHeader();
     const out = await c.post('/api/auth/sign-out');
     assert.equal(out.status, 204);
-    assert.equal(out.headers.get('clear-site-data'), '"cache", "cookies"');
+    assert.equal(out.headers.get('clear-site-data'), '"cache"');
 
     const replay = await fetch(`${app.baseUrl}/api/auth/me`, { headers: { cookie: stolenCookie } });
     assert.equal(await replay.json(), null);

@@ -91,7 +91,7 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 
 `POST /auth/onboarded` → `204`. Records that the signed-in user finished or skipped the guided tour, so `onboarded` above becomes `true`. Safe to repeat (the first time is kept); `403 setup_required` until the account is set up. No body.
 
-`POST /auth/sign-out` → `204`, with `Clear-Site-Data: "cache", "cookies"`
+`POST /auth/sign-out` → `204`, with `Clear-Site-Data: "cache"`. Only Hati's own cookie is cleared
 
 `DELETE /auth/account` → `204`, with the same `Clear-Site-Data` as sign-out. Leaves every group (deleting any group with only you in it) and erases the email, username, password, linked Google and GitHub ids, payment QRs and sessions. The user row stays as `Deleted user` with status `deleted`, so the other members' records still add up. `currentPassword` is needed unless the session signed in with Google or GitHub in the last 10 minutes. `409` when you are the only admin of a group with other members, have a non-zero balance, or have a payment still waiting to be confirmed or rejected; the message names the group, and nothing is changed.
 
