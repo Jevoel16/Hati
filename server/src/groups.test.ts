@@ -123,6 +123,22 @@ describe('groups, expenses and live updates', { skip }, () => {
     assert.deepEqual(await sharesAfter([ben.id, cara.id, ana.id]), [666, -333, -333]);
   });
 
+  it('refuses an expense or payment dated in the future', async () => {
+    const future = '2999-01-01';
+    const spent = await ana.client.post(group('/expenses'), expense({ spentOn: future }));
+    assert.equal(spent.status, 400);
+    assert.ok(spent.body.error.fields.spentOn);
+    const paid = await ana.client.post(group('/settlements'), {
+      fromUser: ben.id,
+      toUser: ana.id,
+      amountCentavos: 100,
+      settledOn: future,
+      referenceNo: null,
+    });
+    assert.equal(paid.status, 400);
+    assert.ok(paid.body.error.fields.settledOn);
+  });
+
   it('splits by percentage', async () => {
     const created = await ben.client.post(
       group('/expenses'),

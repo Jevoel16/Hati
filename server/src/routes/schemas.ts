@@ -8,6 +8,11 @@ const MAX_PEOPLE = 50;
 
 export const id = z.uuid();
 const date = z.iso.date();
+// Up to tomorrow in UTC, because it is already tomorrow for people east of it.
+const entryDate = date.refine(
+  (day) => day <= new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+  'Pick today or an earlier date.',
+);
 const amount = z.number().int().min(1).max(MAX_AMOUNT_CENTAVOS);
 
 export const inviteCode = z
@@ -53,7 +58,7 @@ export const expense = z.object({
   description: searchable.min(1).max(120),
   amountCentavos: amount,
   category: z.enum(CATEGORIES),
-  spentOn: date,
+  spentOn: entryDate,
   paidBy: id,
   split: z.discriminatedUnion('type', [
     z.object({ type: z.literal('equal'), participants: z.array(id).min(1).max(MAX_PEOPLE) }),
@@ -86,7 +91,7 @@ export const settlement = z.object({
   fromUser: id,
   toUser: id,
   amountCentavos: amount,
-  settledOn: date,
+  settledOn: entryDate,
   referenceNo,
 });
 

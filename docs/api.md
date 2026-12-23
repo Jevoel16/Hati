@@ -1,6 +1,6 @@
 # API reference
 
-Base path `/api`. Requests and responses are JSON. The session travels in an `httpOnly` cookie, so there is no token to send. Amounts are integers in the group currency's smallest unit: `125050` is ₱1,250.50 in a PHP group, and `1250` is ¥1,250 in a JPY group (yen and won have no decimals). The fields keep the name `…Centavos` whatever the currency. Dates are `YYYY-MM-DD`.
+Base path `/api`. Requests and responses are JSON. The session travels in an `httpOnly` cookie, so there is no token to send. Amounts are integers in the group currency's smallest unit: `125050` is ₱1,250.50 in a PHP group, and `1250` is ¥1,250 in a JPY group (yen and won have no decimals). The fields keep the name `…Centavos` whatever the currency. Dates are `YYYY-MM-DD`; an expense or payment can't be dated in the future.
 
 Every error has the same shape:
 

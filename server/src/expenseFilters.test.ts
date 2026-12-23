@@ -27,12 +27,12 @@ describe('expense filters', { skip }, () => {
     await ben.client.post(`/api/invites/${inviteCode}/join`);
 
     const entries = [
-      ['Grab to airport', 'transport', ana.id, '2026-11-30'],
-      ['grab food', 'food', ana.id, '2026-12-01'],
-      ['Peña dinner', 'food', ben.id, '2026-12-31'],
-      ['100% juice_box', 'groceries', ana.id, '2027-01-01'],
+      ['Grab to airport', 'transport', ana.id, '2025-11-30'],
+      ['grab food', 'food', ana.id, '2025-12-01'],
+      ['Peña dinner', 'food', ben.id, '2025-12-31'],
+      ['100% juice_box', 'groceries', ana.id, '2026-01-01'],
       // The accent is a separate character here, as in text pasted from macOS.
-      ['Cafe\u0301 run', 'fun', ana.id, '2027-02-01'],
+      ['Cafe\u0301 run', 'fun', ana.id, '2026-02-01'],
     ] as const;
     for (const [description, category, paidBy, spentOn] of entries) {
       const created = await ana.client.post(group('/expenses'), {
@@ -74,18 +74,18 @@ describe('expense filters', { skip }, () => {
   });
 
   it('includes both ends of a date range', async () => {
-    const december = { from: '2026-12-01', to: '2026-12-31' };
+    const december = { from: '2025-12-01', to: '2025-12-31' };
     assert.deepEqual(await found(december), ['Peña dinner', 'grab food']);
-    assert.deepEqual(await found({ from: '2026-12-31', to: '2026-12-31' }), ['Peña dinner']);
+    assert.deepEqual(await found({ from: '2025-12-31', to: '2025-12-31' }), ['Peña dinner']);
   });
 
   it('leaves the range open where a date is missing', async () => {
-    assert.deepEqual(await found({ from: '2027-01-01' }), ['100% juice_box', 'Caf\u00e9 run']);
-    assert.deepEqual(await found({ to: '2026-12-01' }), ['Grab to airport', 'grab food']);
+    assert.deepEqual(await found({ from: '2026-01-01' }), ['100% juice_box', 'Caf\u00e9 run']);
+    assert.deepEqual(await found({ to: '2025-12-01' }), ['Grab to airport', 'grab food']);
   });
 
   it('matches nothing when the range ends before it starts', async () => {
-    assert.deepEqual(await found({ from: '2026-12-31', to: '2026-12-01' }), []);
+    assert.deepEqual(await found({ from: '2025-12-31', to: '2025-12-01' }), []);
   });
 
   it('filters by category, and by a payer who left', async () => {
@@ -95,7 +95,7 @@ describe('expense filters', { skip }, () => {
   });
 
   it('combines every filter', async () => {
-    const dates = { from: '2026-11-30', to: '2026-12-31' };
+    const dates = { from: '2025-11-30', to: '2025-12-31' };
     const all = { q: 'grab', category: 'food', paidBy: ana.id, ...dates };
     assert.deepEqual(await found(all), ['grab food']);
     assert.deepEqual(await found({ ...all, category: 'rent' }), []);
@@ -112,7 +112,7 @@ describe('expense filters', { skip }, () => {
 
   it('refuses filters it does not understand', async () => {
     const badText = ['q=', 'q=%20', `q=${'a'.repeat(121)}`, 'category=x', 'paidBy=x'];
-    const badDates = ['from=', 'from=2026-13-01', 'to=2026-02-30'];
+    const badDates = ['from=', 'from=2025-13-01', 'to=2025-02-30'];
     for (const query of [...badText, ...badDates]) {
       assert.equal((await ana.client.get(group(`/expenses?${query}`))).status, 400, query);
     }

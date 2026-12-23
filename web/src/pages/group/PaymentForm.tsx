@@ -153,6 +153,7 @@ export function PaymentForm({
           value={settledOn}
           max={todayIso()}
           onChange={(e) => setSettledOn(e.target.value)}
+          error={fieldError(submission, 'settledOn')}
         />
         <FormError state={submission} />
         <div className="dialog-actions">
