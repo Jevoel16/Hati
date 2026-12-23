@@ -258,7 +258,7 @@ export async function createSettlement(
         action: 'settlement_added',
         summary:
           status === 'pending'
-            ? `sent a ${amount} payment from ${from.name} to ${to.name} for ${to.name} to confirm`
+            ? `sent a ${amount} payment from ${from.name} to ${to.name}, waiting for confirmation`
             : `recorded a ${amount} payment from ${from.name} to ${to.name}`,
       });
       return { id, status };
