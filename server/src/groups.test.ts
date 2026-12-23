@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import { WebSocket } from 'ws';
 import { APP_URL, skip, startTestApp, type Client } from './testing.js';
@@ -457,6 +458,62 @@ describe('entries of someone who left', { skip }, () => {
     } finally {
       await app.stop();
     }
+  });
+});
+
+describe('payments at the limits', { skip }, () => {
+  let app: Awaited<ReturnType<typeof startTestApp>>;
+  let ana: Person, ben: Person, cara: Person;
+  let groupId: string;
+  const group = (path = '') => `/api/groups/${groupId}${path}`;
+  const claim = (from: Person, referenceNo: string) =>
+    from.client.post(group('/settlements'), {
+      fromUser: from.id,
+      toUser: ana.id,
+      amountCentavos: 100_000_000,
+      settledOn: '2026-11-02',
+      referenceNo,
+    });
+
+  before(async () => {
+    app = await startTestApp();
+    [ana, ben, cara] = (await Promise.all(
+      ['lim_ana', 'lim_ben', 'lim_cara'].map((name) => app.signUp(`${name}@example.com`)),
+    )) as [Person, Person, Person];
+    groupId = (await ana.client.post('/api/groups', { name: 'Limits' })).body.id;
+    const { inviteCode } = (await ana.client.get(group())).body;
+    for (const p of [ben, cara]) await p.client.post(`/api/invites/${inviteCode}/join`);
+  });
+  after(() => app.stop());
+
+  it('cannot leave or delete the account behind 100 older pending payments', async () => {
+    const rows = Array.from({ length: 100 }, (_, i) => [
+      randomUUID(),
+      groupId,
+      cara.id,
+      ana.id,
+      cara.id,
+      1,
+      '2026-11-01',
+      'pending',
+      `OLDER${i}`,
+      new Date('2026-11-01T00:00:00Z'),
+    ]);
+    await app.ctx.db.query(
+      `INSERT INTO settlements (id, group_id, from_user, to_user, created_by, amount_centavos,
+         settled_on, status, reference_no, created_at) VALUES ?`,
+      [rows],
+    );
+    assert.equal((await claim(ben, 'NEWEST101')).body.status, 'pending');
+    const leave = await ben.client.request('DELETE', group(`/members/${ben.id}`));
+    assert.equal(leave.status, 409);
+    const erase = await ben.client.request('DELETE', '/api/auth/account', {});
+    assert.equal(erase.status, 409);
+  });
+
+  it('records a payment between people with the longest names', async () => {
+    await app.ctx.db.query('UPDATE users SET name = ?', ['Ñ'.repeat(80)]);
+    assert.equal((await claim(ben, 'LONGNAMES')).status, 201);
   });
 });
 

@@ -43,8 +43,7 @@ export async function groupBalances(q: Queryable, groupId: string) {
 // A pending payment doesn't count yet, so a zero balance alone isn't settled: confirming it
 // later would move the balance of someone who can no longer see the group.
 async function requireSettled(q: Queryable, groupId: string, userId: string, who: string) {
-  const pending = await ledger.pendingSettlements(q, groupId);
-  if (pending.some((p) => p.fromUser === userId || p.toUser === userId)) {
+  if (await ledger.hasPendingSettlement(q, groupId, userId)) {
     throw conflict(
       `${who} must wait for a pending payment to be confirmed or rejected before leaving the group.`,
     );
@@ -270,8 +269,7 @@ export async function leaveEveryGroup(q: Queryable, user: User): Promise<void> {
       continue;
     }
     if (isOnlyAdmin) throw conflict(`Make someone else an admin of ${name} first.`);
-    const pending = await ledger.pendingSettlements(q, groupId);
-    if (pending.some((p) => p.fromUser === user.id || p.toUser === user.id)) {
+    if (await ledger.hasPendingSettlement(q, groupId, user.id)) {
       throw conflict(`A payment in ${name} is still waiting to be confirmed or rejected.`);
     }
     const { balances } = await groupBalances(q, groupId);

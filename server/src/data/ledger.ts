@@ -300,6 +300,20 @@ export async function pendingSettlements(q: Queryable, groupId: string) {
   );
 }
 
+// Asked for one person, because pendingSettlements stops at 100 rows.
+export async function hasPendingSettlement(
+  q: Queryable,
+  groupId: string,
+  userId: string,
+): Promise<boolean> {
+  const rows = await q.query<{ found: number }>(
+    `SELECT EXISTS (SELECT 1 FROM settlements
+       WHERE group_id = ? AND status = 'pending' AND (from_user = ? OR to_user = ?)) AS found`,
+    [groupId, userId, userId],
+  );
+  return Boolean(rows[0]?.found);
+}
+
 // Once money is recorded in a currency, changing the currency would change what it means.
 export async function hasEntries(q: Queryable, groupId: string): Promise<boolean> {
   const rows = await q.query<{ found: number }>(
