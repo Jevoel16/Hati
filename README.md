@@ -70,7 +70,7 @@ Open http://localhost:5173 and sign in with Google or GitHub. The first sign-in 
 1. Create a group and send its invite link or QR code to the others; they can scan it from Join a group.
 2. Optionally add the InstaPay QR of each wallet or bank you use on the Account page, so people who owe you can pay the exact amount.
 3. Add expenses as they happen and pick how each one is split.
-4. Check the Balances tab for the fewest payments that settle up, use Show QR to pick one of the payee's QRs, and record each payment with its reference number once it is made.
+4. Check the Balances tab for the fewest payments that settle up, use Show QR to pick one of the payee's QRs (only the two of you can see them), and record each payment with its reference number once it is made.
 
 All settings are environment variables; [.env.example](.env.example) lists them for local, development and production use. Deploying is covered in [docs/deploy.md](docs/deploy.md).
 
