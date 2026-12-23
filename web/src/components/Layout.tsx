@@ -1,5 +1,6 @@
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { api } from '../lib/api.ts';
+import { api, ApiError } from '../lib/api.ts';
+import { useSubmission } from '../lib/hooks.ts';
 import { useSession } from '../lib/session.tsx';
 import type { User } from '../lib/types.ts';
 import { Dialog } from './Dialog.tsx';
@@ -39,6 +40,7 @@ export function Layout() {
   const { state, refresh } = useSession();
   const location = useLocation();
   const navigate = useNavigate();
+  const [signingOut, run] = useSubmission();
 
   if (state.status === 'loading') {
     return (
@@ -66,7 +68,13 @@ export function Layout() {
   const [firstName, ...restOfName] = user.name.split(' ');
 
   const signOut = async () => {
-    await api('POST', '/auth/sign-out').catch(() => {});
+    const signedOut = await run(() =>
+      api<void>('POST', '/auth/sign-out').catch((error: unknown) => {
+        // 401: the session had already ended, which is what they asked for.
+        if (!(error instanceof ApiError && error.status === 401)) throw error;
+      }),
+    );
+    if (!signedOut) return;
     await refresh();
     navigate('/sign-in');
   };
@@ -87,11 +95,21 @@ export function Layout() {
               {firstName}
               {restOfName.length > 0 && <span className="name-rest"> {restOfName.join(' ')}</span>}
             </Link>
-            <button type="button" className="button button--quiet" onClick={() => void signOut()}>
+            <button
+              type="button"
+              className="button button--quiet"
+              disabled={signingOut.status === 'submitting'}
+              onClick={() => void signOut()}
+            >
               Sign out
             </button>
           </nav>
         </header>
+        <div role="alert">
+          {signingOut.status === 'failed' && (
+            <p className="form-error">You’re still signed in. {signingOut.message}</p>
+          )}
+        </div>
         {/* tabIndex lets the skip link and the closing tour move focus here. */}
         <main id="main" tabIndex={-1}>
           {renderPage(user)}
