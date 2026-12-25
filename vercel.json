@@ -8,8 +8,9 @@
   },
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/server" },
-    { "source": "/:section(sign-in|groups|join|account)", "destination": "/app.html" },
-    { "source": "/:section(sign-in|groups|join|account)/:path*", "destination": "/app.html" }
+    { "source": "/join/:path*", "destination": "/join.html" },
+    { "source": "/:section(sign-in|groups|account)", "destination": "/app.html" },
+    { "source": "/:section(sign-in|groups|account)/:path*", "destination": "/app.html" }
   ],
   "headers": [
     {
