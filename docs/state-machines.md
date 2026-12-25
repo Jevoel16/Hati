@@ -5,7 +5,7 @@ Every machine has one status field, one transition function and tests for each a
 ## Account
 
 - **Owner:** `server/src/domain/machines.ts` (`transitionAccount`), used by `server/src/services/auth.ts`
-- **Stored as:** `users.status` (`ENUM`); `password_hash` is missing only in `password_pending`, `username` is set only in `active`
+- **Stored as:** `users.status` (`ENUM`); `password_hash` is always missing in `password_pending` and `deleted`, and optional in the others; `username` is set only in `active`
 
 | State              | Event              | Next state |
 | ------------------ | ------------------ | ---------- |
@@ -14,7 +14,7 @@ Every machine has one status field, one transition function and tests for each a
 | `active`           | `password_changed` | `active`   |
 | any but `deleted`  | `deleted`          | `deleted`  |
 
-A new Google or GitHub account starts in `password_pending` and finishes setup with a username and a password together. Accounts made before usernames existed were moved to `username_pending` by migration 002 and only choose a username. `deleted` is final: the row is kept with its personal data erased (`DELETE /auth/account`), so the account can never sign in again. Until an account is `active` it can only read its profile, finish setup (`POST /auth/setup`) and sign out; every other route returns `403 setup_required` (`requireActive`).
+A new Google or GitHub account starts in `password_pending` and finishes setup with a username and, if the person wants one, a password. (The state kept its name from when the password was required.) Accounts made before usernames existed were moved to `username_pending` by migration 002 and only choose a username. `deleted` is final: the row is kept with its personal data erased (`DELETE /auth/account`), so the account can never sign in again. Until an account is `active` it can only read its profile, finish setup (`POST /auth/setup`) and sign out; every other route returns `403 setup_required` (`requireActive`).
 
 ## Group membership
 
@@ -84,7 +84,7 @@ A refresh of the first page sends `reset` and cancels the next-page request, so 
 | `submitting`       | `failed`    | `failed` (with `message`, `fields`) |
 | `failed`           | `submit`    | `submitting`                        |
 
-A second `submit` while `submitting` is ignored, so a double click cannot save twice. `saved` lets a form that stays on screen confirm the save (`PasswordForm` shows "Password changed" only in `saved`); the next `submit` clears it.
+A second `submit` while `submitting` is ignored, so a double click cannot save twice. `saved` lets a form that stays on screen confirm the save (`PasswordForm` shows "Password saved" only in `saved`); the next `submit` clears it.
 
 ## Live connection (client)
 
@@ -137,7 +137,7 @@ A second `submit` while `submitting` is ignored, so a double click cannot save t
 
 ## Page shell (client)
 
-`web/src/components/Layout.tsx` picks one screen from the session and account state: loading, failed, signed out (redirect to sign-in), `password_pending` (username and password dialog), `username_pending` (username dialog) or the page, with an exhaustive `switch` on the account status.
+`web/src/components/Layout.tsx` picks one screen from the session and account state: loading, failed, signed out (redirect to sign-in), `password_pending` (username dialog with an optional password), `username_pending` (username dialog) or the page, with an exhaustive `switch` on the account status.
 
 ## Audit, 2026-12-20
 

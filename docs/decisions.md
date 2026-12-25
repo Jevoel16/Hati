@@ -39,6 +39,8 @@ Short records of the choices that are not obvious from the code.
 
 ## 7. OAuth sign-up, then a password
 
+> Changed by [decision 22](#22-the-password-is-optional): the password is now optional.
+
 - **Choice:** accounts are created through Google or GitHub; the first sign-in must set a password before anything else works.
 - **Why:** the provider has already verified the email, so no verification emails are needed. The password gives a second way in. A forgotten password is reset by signing in through the provider again.
 - **Trade-off:** hand-written OAuth code flow (state + PKCE) instead of a library, to avoid a dependency for about 150 lines.
@@ -138,3 +140,17 @@ Short records of the choices that are not obvious from the code.
 - **Why:** the browser holds only the loaded pages, so filtering there could say "no matches" when there are some. In the URL, the filters survive a reload and a member can send the link to the group; the server still checks membership on every request.
 - **Collation:** MySQL 8 ignores letter case by default (`utf8mb4_0900_ai_ci`) and TiDB does not (`utf8mb4_bin`), so the search names the collation. Without it, a search would work locally and miss matches in production.
 - **Trade-off:** the search text shows in the address and the browser history. Page views never include it, because `redactUrl` drops the query string (decision 13). Someone who opens a filtered link while signed out gets the unfiltered list after signing in, since the sign-in redirect keeps only the path. Descriptions saved before this change with separately typed accents are found once they are edited and saved again.
+
+## 22. The password is optional
+
+- **Problem:** someone invited to a group had to sign in with Google or GitHub, then invent a username and a password before seeing anything. The password protected nothing extra, because the provider had already signed them in.
+- **Options:** keep it required (decision 7); drop passwords; make the password optional.
+- **Choice:** setup needs only a username. A password can be added during setup or later on the account page, and works as before once set. `GET /auth/me` reports `hasPassword`, and migration 010 lets an active account have no `password_hash`.
+- **Without a password,** adding one or deleting the account needs a Google or GitHub sign-in from the last 10 minutes, the same proof that already resets a forgotten password.
+- **Trade-off:** someone who loses access to their Google or GitHub account and never set a password can't get back in.
+
+## 23. Invite links have their own page shell
+
+- **Problem:** an invite link shared in a chat previewed as just "Hati", and `robots.txt` told preview bots not to open it.
+- **Choice:** `/join/*` is served from `web/join.html`, a copy of `app.html` with preview tags, and `robots.txt` no longer lists `/join/`. The page is `noindex`, which keeps it out of search results.
+- **Why not show the group's name:** anyone holding the link could then read it without signing in. The preview and the signed-out page only say it is an invite.

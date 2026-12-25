@@ -34,7 +34,8 @@ Every push to `main` deploys through Vercel's Git integration; GitHub Actions on
 
 - `https://<host>/api/health` returns `{ "status": "ok" }`.
 - Signing in with an email and password works.
-- Google and GitHub sign-in complete and ask for a password the first time.
+- Google and GitHub sign-in complete and ask for a username the first time.
+- Pasting an invite link in a chat shows the invite preview, and opening it signed out says you are invited.
 - Open one group on two devices; adding an expense on one updates the other within about a second.
 
 ## Things to know
