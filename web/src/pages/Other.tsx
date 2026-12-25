@@ -173,6 +173,7 @@ export function Account() {
   const replayTour = useReplayTour();
   // Someone who just came back from Google or GitHub may reset a forgotten password.
   const viaOAuth = state.status === 'success' && state.data?.recentOAuth === true;
+  const hasPassword = state.status === 'success' && state.data?.hasPassword === true;
 
   return (
     <div className="stack stack--lg narrow">
@@ -182,16 +183,24 @@ export function Account() {
         <p className="muted">{user.email}</p>
       </section>
       <section className="stack" aria-labelledby="password-heading">
-        <h2 id="password-heading">Change password</h2>
-        <>
-          {!viaOAuth && (
-            <p className="muted">
-              Forgot it? Sign out, sign in again with Google or GitHub, and change it here within 10
-              minutes.
-            </p>
-          )}
-          <PasswordForm askCurrent={!viaOAuth} submitLabel="Change password" />
-        </>
+        <h2 id="password-heading">{hasPassword ? 'Change password' : 'Add a password'}</h2>
+        {!hasPassword && (
+          <p className="muted">
+            Optional. It lets you sign in with your email as well as with Google or GitHub.
+          </p>
+        )}
+        {!viaOAuth && (
+          <p className="muted">
+            {hasPassword ? 'Forgot it? Sign out' : 'To add one, sign out'}, sign in again with
+            Google or GitHub, and {hasPassword ? 'change' : 'set'} it here within 10 minutes.
+          </p>
+        )}
+        {(viaOAuth || hasPassword) && (
+          <PasswordForm
+            askCurrent={!viaOAuth}
+            submitLabel={hasPassword ? 'Change password' : 'Add password'}
+          />
+        )}
       </section>
       <PaymentQrSection />
       <section className="stack stack--sm" aria-labelledby="tour-heading">
@@ -205,12 +214,12 @@ export function Account() {
           </button>
         </div>
       </section>
-      <DeleteAccount askCurrent={!viaOAuth} />
+      <DeleteAccount askCurrent={!viaOAuth} hasPassword={hasPassword} />
     </div>
   );
 }
 
-function DeleteAccount({ askCurrent }: { askCurrent: boolean }) {
+function DeleteAccount({ askCurrent, hasPassword }: { askCurrent: boolean; hasPassword: boolean }) {
   const [open, setOpen] = useState(false);
   const [submission, run] = useSubmission();
   const [current, setCurrent] = useState('');
@@ -231,11 +240,18 @@ function DeleteAccount({ askCurrent }: { askCurrent: boolean }) {
         Your email, username, password and payment QRs are erased. Groups keep their expenses and
         payments, with your name shown as Deleted user.
       </p>
-      <div>
-        <button type="button" className="button button--danger" onClick={() => setOpen(true)}>
-          Delete account
-        </button>
-      </div>
+      {askCurrent && !hasPassword ? (
+        <p>
+          To delete it, sign out, sign in again with Google or GitHub, and come back here within 10
+          minutes.
+        </p>
+      ) : (
+        <div>
+          <button type="button" className="button button--danger" onClick={() => setOpen(true)}>
+            Delete account
+          </button>
+        </div>
+      )}
       {open && (
         <Dialog title="Delete your account?" onClose={() => setOpen(false)}>
           <form className="stack" onSubmit={(event) => void onSubmit(event)} noValidate>

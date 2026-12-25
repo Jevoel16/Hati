@@ -9,7 +9,12 @@ export type User = {
   status: 'password_pending' | 'username_pending' | 'active';
   onboarded: boolean;
 };
-export type Session = { user: User; authMethod: 'oauth' | 'password'; recentOAuth: boolean };
+export type Session = {
+  user: User;
+  authMethod: 'oauth' | 'password';
+  recentOAuth: boolean;
+  hasPassword: boolean;
+};
 export type Providers = {
   google: boolean;
   github: boolean;

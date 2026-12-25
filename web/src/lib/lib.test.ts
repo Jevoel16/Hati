@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 import { redactUrl } from './analytics.ts';
 import { pagePath } from './api.ts';
@@ -216,6 +217,17 @@ describe('parseInviteCode', () => {
     for (const bad of ['', 'ABCD234', 'ABCD23456', 'ABCD1345', 'https://hati.test/groups']) {
       assert.equal(parseInviteCode(bad), null);
     }
+  });
+});
+
+describe('invite link preview', () => {
+  it('has a title and image, stays out of search, and sends people to the invite itself', async () => {
+    const html = await readFile(new URL('../../join.html', import.meta.url), 'utf8');
+    assert.match(html, /property="og:title"/);
+    assert.match(html, /property="og:image"/);
+    assert.match(html, /name="robots" content="noindex"/);
+    // An og:url would make chats open that address instead of the invite.
+    assert.doesNotMatch(html, /property="og:url"/);
   });
 });
 

@@ -38,7 +38,7 @@ What a group can do:
 - Search expenses by description and filter them by category, payer or date range, with a link that keeps the filters
 - Read a spending summary by category and by month, and download any month as a CSV expense report
 
-Sign-in is with Google or GitHub, and the first sign-in asks for a username and a password. Accounts can be deleted from the account page, which erases your personal data and leaves your past expenses in each group as Deleted user. First-time users get a short guided tour that can be skipped or replayed. The layout uses the full width on desktop and phones, with a system, light or dark theme and full keyboard access.
+Sign-in is with Google or GitHub, and the first sign-in asks for a username. A password is optional and adds email sign-in. Accounts can be deleted from the account page, which erases your personal data and leaves your past expenses in each group as Deleted user. First-time users get a short guided tour that can be skipped or replayed. The layout uses the full width on desktop and phones, with a system, light or dark theme and full keyboard access.
 
 ## Group Members
 

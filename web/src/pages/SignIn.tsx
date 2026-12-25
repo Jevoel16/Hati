@@ -13,7 +13,6 @@ import type { Providers } from '../lib/types.ts';
 const SAFE_NEXT_PATH = /^\/(?!\/)[\w\-/]*$/;
 
 export default function SignIn() {
-  useDocumentTitle('Sign in');
   const { state: session, refresh } = useSession();
   const [params] = useSearchParams();
   const [providers, reloadProviders] = useRemote<Providers>('/auth/providers');
@@ -23,6 +22,9 @@ export default function SignIn() {
 
   const requested = params.get('next') ?? '';
   const next = SAFE_NEXT_PATH.test(requested) ? requested : '/groups';
+  // Someone who opened an invite link lands here first, so say why.
+  const invited = next.startsWith('/join/');
+  useDocumentTitle(invited ? 'Join a group' : 'Sign in or create an account');
 
   if (session.status === 'success' && session.data) return <Navigate to={next} replace />;
 
@@ -46,7 +48,17 @@ export default function SignIn() {
           </Link>
           <ThemeToggle />
         </div>
-        <h1>Sign in</h1>
+        {invited ? (
+          <>
+            <h1>You’re invited to a group</h1>
+            <p>
+              Sign in or create a free account to join it. Hati splits shared bills and shows who
+              owes whom.
+            </p>
+          </>
+        ) : (
+          <h1>Sign in or create an account</h1>
+        )}
         {params.get('error') === 'oauth' && (
           <p className="form-error" role="alert">
             That sign-in did not go through. Try again, or use another method.
@@ -86,6 +98,7 @@ export default function SignIn() {
                 <PasswordField
                   label="Password"
                   autoComplete="current-password"
+                  hint="Forgot it, or never set one? Continue with Google or GitHub, then set a new one on your account page within 10 minutes."
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

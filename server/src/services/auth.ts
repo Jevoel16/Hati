@@ -103,7 +103,7 @@ const usernameTaken = () =>
     username: 'That username is taken. Try another.',
   });
 
-// Finishes a new account: a username, plus the first password for an OAuth sign-up.
+// Finishes a new account: a username, plus a first password if the person wants one.
 // Returns a new session token when the password was set, otherwise null.
 export async function completeSetup(
   ctx: Ctx,
@@ -125,13 +125,12 @@ export async function completeSetup(
         });
         return null;
       case 'password_pending': {
+        const status = transitionAccount(user.status, 'setup_completed');
         if (!input.password) {
-          throw badRequest('Check the password.', {
-            password: `Use at least ${PASSWORD_MIN_LENGTH} characters.`,
-          });
+          await users.completeSetup(ctx.db, user.id, { username: input.username, status });
+          return null;
         }
         checkPasswordBytes(input.password);
-        const status = transitionAccount(user.status, 'setup_completed');
         const passwordHash = await bcrypt.hash(input.password, ctx.hashCost);
         return await rotateSessions(ctx, auth, (tx) =>
           users.completeSetup(tx, user.id, { username: input.username, passwordHash, status }),
@@ -153,20 +152,25 @@ export async function markOnboarded(ctx: Ctx, user: users.User): Promise<void> {
 // open on a shared computer cannot be used to take over or delete the account.
 async function requireProof(auth: SessionWithUser, user: users.UserWithHash, password?: string) {
   if (auth.recentOAuth) return;
+  if (!user.passwordHash) {
+    throw badRequest(
+      `Sign in again with Google or GitHub, then try again within ${sessions.RECENT_OAUTH_MINUTES} minutes.`,
+    );
+  }
   if (!password) {
     throw badRequest(
       `Enter your current password. Forgot it? Sign in again with Google or GitHub, then try again within ${sessions.RECENT_OAUTH_MINUTES} minutes.`,
       { currentPassword: 'Enter your current password.' },
     );
   }
-  if (!(await bcrypt.compare(password, user.passwordHash ?? ''))) {
+  if (!(await bcrypt.compare(password, user.passwordHash))) {
     throw badRequest('Check the password.', {
       currentPassword: 'That is not your current password.',
     });
   }
 }
 
-// Changes the password of a set-up account.
+// Changes the password of a set-up account, or sets its first one.
 export async function setPassword(
   ctx: Ctx,
   auth: SessionWithUser,

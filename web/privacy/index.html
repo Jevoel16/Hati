@@ -14,6 +14,7 @@
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     <link rel="icon" href="/favicon-48.png?v=2" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <script src="/theme.js"></script>
 
     <meta property="og:type" content="website" />
@@ -27,7 +28,7 @@
       content="What Hati stores about you, who can see it, how long it is kept, and how to delete your account."
     />
     <meta property="og:url" content="__SITE_URL__/privacy" />
-    <meta property="og:image" content="__SITE_URL__/og.png" />
+    <meta property="og:image" content="__SITE_URL__/og.png?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Hati: a shared expense splitter with live balances" />
@@ -40,7 +41,7 @@
       name="twitter:description"
       content="What Hati stores about you, who can see it, how long it is kept, and how to delete your account."
     />
-    <meta name="twitter:image" content="__SITE_URL__/og.png" />
+    <meta name="twitter:image" content="__SITE_URL__/og.png?v=2" />
 
     <link
       rel="preload"
@@ -62,46 +63,12 @@
           <path class="wordmark-h-4" d="M20 13h6v13h12V13h12v38h-6V32H20z" /></svg
         ><span aria-hidden="true">ati</span></a
       >
-      <div class="site-header-actions">
-        <div class="theme-picker" role="group" aria-label="Theme" data-theme-picker>
-          <button
-            type="button"
-            data-theme-option="system"
-            aria-label="System"
-            title="System"
-            aria-pressed="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 5h18v11H3z M8 20h8 M12 16v4" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            data-theme-option="light"
-            aria-label="Light"
-            title="Light"
-            aria-pressed="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4"
-              />
-            </svg>
-          </button>
-          <button
-            type="button"
-            data-theme-option="dark"
-            aria-label="Dark"
-            title="Dark"
-            aria-pressed="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
-            </svg>
-          </button>
-        </div>
-        <a class="button button--quiet" href="/sign-in">Sign in</a>
-      </div>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/how-it-works">How it works</a>
+        <a href="/features">Features</a>
+        <a href="/faq">Questions</a>
+      </nav>
+      <a class="button button--quiet" href="/sign-in">Sign in</a>
     </header>
 
     <main id="main" class="page detail">
@@ -109,7 +76,7 @@
         <h1>Privacy</h1>
         <p class="lede">
           What Hati stores about you, who can see it, how long it is kept and how to delete it. Last
-          updated 9 December 2026.
+          updated 25 December 2026.
         </p>
       </div>
       <div class="statement">
@@ -133,8 +100,8 @@
                 the provider gives your account. Nothing else is read from them.
               </li>
               <li>
-                The username you choose, and your password as a bcrypt hash. The password itself is
-                never stored.
+                The username you choose and, if you set a password, a bcrypt hash of it. The
+                password itself is never stored.
               </li>
               <li>
                 What you and your groups record: group names, expenses with their amounts, dates and
@@ -229,11 +196,10 @@
               page.
             </p>
             <p>
-              For anything else,
-              <a href="https://github.com/Jevoel16/Hati/issues/new">open an issue on GitHub</a>. Say
-              what you want done, but leave out your email and other personal details: the reply
-              will explain how to show the account is yours. You’ll need a free GitHub account. If
-              you aren’t satisfied with the answer, you can complain to the
+              For anything else, email
+              <a href="mailto:sprucetrap16@gmail.com">sprucetrap16@gmail.com</a> from the address on
+              your Hati account and say what you want done. Never send your password. If you aren’t
+              satisfied with the answer, you can complain to the
               <a href="https://privacy.gov.ph">National Privacy Commission</a>.
             </p>
           </div>
@@ -265,6 +231,43 @@
         Built by <a href="https://github.com/Jevoel16">Sprucetrap</a>. Source-available under the
         <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>.
       </p>
+      <div class="theme-picker" role="group" aria-label="Theme" data-theme-picker>
+        <button
+          type="button"
+          data-theme-option="system"
+          aria-label="System"
+          title="System"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5h18v11H3z M8 20h8 M12 16v4" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-theme-option="light"
+          aria-label="Light"
+          title="Light"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-theme-option="dark"
+          aria-label="Dark"
+          title="Dark"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+          </svg>
+        </button>
+      </div>
     </footer>
     <script type="module" src="/src/landing.ts"></script>
   </body>

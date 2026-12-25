@@ -26,7 +26,7 @@ const newPassword = z
   .string()
   .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters.`);
 
-// The password is required by the service only when the account has none yet.
+// The password is optional: a new account can always sign in with Google or GitHub.
 export const setup = z.object({
   username: z.string(usernameRule).trim().toLowerCase().regex(USERNAME_PATTERN, usernameRule),
   password: newPassword.optional(),
