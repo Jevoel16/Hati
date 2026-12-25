@@ -9,11 +9,12 @@ const MIN_LENGTH = 10;
 const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/;
 const USERNAME_HINT = '3 to 20 lowercase letters, numbers or underscores. It cannot be changed.';
 
-// Account setup: a username always, and the first password when the account has none.
-export function SetupForm({ needsPassword }: { needsPassword: boolean }) {
+// Account setup: a username always, and a first password for anyone who wants a second way in.
+export function SetupForm({ offerPassword }: { offerPassword: boolean }) {
   const { refresh } = useSession();
   const [submission, run] = useSubmission();
   const [username, setUsername] = useState('');
+  const [addingPassword, setAddingPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
   const [localError, setLocalError] = useState<{
@@ -25,13 +26,15 @@ export function SetupForm({ needsPassword }: { needsPassword: boolean }) {
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const name = username.trim().toLowerCase();
+    // Fields left empty mean no password, even when they are showing.
+    const wantsPassword = password !== '' || repeat !== '';
     const errors = {
       username: USERNAME_PATTERN.test(name) ? undefined : USERNAME_HINT,
       password:
-        needsPassword && password.length < MIN_LENGTH
+        wantsPassword && password.length < MIN_LENGTH
           ? `Use at least ${MIN_LENGTH} characters.`
           : undefined,
-      repeat: needsPassword && password !== repeat ? 'The two passwords do not match.' : undefined,
+      repeat: wantsPassword && password !== repeat ? 'The two passwords do not match.' : undefined,
     };
     setLocalError(errors);
     if (errors.username || errors.password || errors.repeat) return;
@@ -39,7 +42,7 @@ export function SetupForm({ needsPassword }: { needsPassword: boolean }) {
     const saved = await run(() =>
       api('POST', '/auth/setup', {
         username: name,
-        password: needsPassword ? password : undefined,
+        password: wantsPassword ? password : undefined,
       }),
     );
     if (saved) await refresh();
@@ -58,12 +61,22 @@ export function SetupForm({ needsPassword }: { needsPassword: boolean }) {
         onChange={(e) => setUsername(e.target.value)}
         error={localError.username ?? fieldError(submission, 'username')}
       />
-      {needsPassword && (
+      {offerPassword && !addingPassword && (
+        <button
+          type="button"
+          className="button button--link"
+          onClick={() => setAddingPassword(true)}
+        >
+          Add a password too (optional)
+        </button>
+      )}
+      {addingPassword && (
         <>
           <PasswordField
-            label="Password"
+            label="Password (optional)"
             autoComplete="new-password"
-            hint={`At least ${MIN_LENGTH} characters.`}
+            hint={`At least ${MIN_LENGTH} characters. Lets you sign in with your email as well.`}
+            autoFocus
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={localError.password ?? fieldError(submission, 'password')}

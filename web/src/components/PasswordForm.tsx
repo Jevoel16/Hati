@@ -7,7 +7,7 @@ import { fieldError, FormError, SubmitButton } from './States.tsx';
 
 const MIN_LENGTH = 10;
 
-// Changes the password on the account page. The first password is set by SetupForm.
+// Changes the password on the account page, or sets the first one if setup was finished without it.
 export function PasswordForm({
   askCurrent,
   submitLabel,
@@ -73,7 +73,7 @@ export function PasswordForm({
       <FormError state={submission} />
       <p role="status">
         {submission.status === 'saved' &&
-          'Password changed. Your other devices have been signed out.'}
+          'Password saved. Your other devices have been signed out.'}
       </p>
       <div className="dialog-actions">
         <SubmitButton state={submission}>{submitLabel}</SubmitButton>

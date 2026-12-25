@@ -16,18 +16,15 @@ function renderPage(user: User) {
     case 'password_pending':
       return (
         <Dialog title="Finish setting up your account" dismissable={false}>
-          <p>
-            You signed in with Google or GitHub. Choose a username, and a password so you can always
-            get into Hati with {user.email}.
-          </p>
-          <SetupForm needsPassword />
+          <p>You signed in with Google or GitHub as {user.email}. Choose a username to finish.</p>
+          <SetupForm offerPassword />
         </Dialog>
       );
     case 'username_pending':
       return (
         <Dialog title="Choose a username" dismissable={false}>
           <p>Hati now gives every account a username. Pick yours to continue.</p>
-          <SetupForm needsPassword={false} />
+          <SetupForm offerPassword={false} />
         </Dialog>
       );
     case 'active':

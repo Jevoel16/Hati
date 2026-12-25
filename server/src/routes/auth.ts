@@ -48,7 +48,14 @@ export function authRoutes(ctx: Ctx): Router {
   router.get('/me', (_req, res) => {
     const auth = res.locals.auth as SessionWithUser | undefined;
     res.json(
-      auth ? { user: auth.user, authMethod: auth.authMethod, recentOAuth: auth.recentOAuth } : null,
+      auth
+        ? {
+            user: auth.user,
+            authMethod: auth.authMethod,
+            recentOAuth: auth.recentOAuth,
+            hasPassword: auth.hasPassword,
+          }
+        : null,
     );
   });
 

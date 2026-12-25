@@ -252,7 +252,7 @@ describe('simplifyDebts', () => {
 });
 
 describe('state machines', () => {
-  it('account: setting a password activates a pending account', () => {
+  it('account: finishing setup activates a pending account', () => {
     assert.equal(transitionAccount('password_pending', 'setup_completed'), 'active');
     assert.equal(transitionAccount('username_pending', 'username_set'), 'active');
     assert.equal(transitionAccount('active', 'password_changed'), 'active');

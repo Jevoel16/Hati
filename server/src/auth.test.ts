@@ -28,16 +28,12 @@ describe('auth', { skip }, () => {
     assert.equal((await c.post('/api/auth/password', { password: PASSWORD })).status, 403);
   });
 
-  it('setup needs a valid username and a password, then activates the account', async () => {
+  it('setup needs a valid username and checks a given password, then activates the account', async () => {
     const c = app.client();
     await app.oauthSignIn(c, 'ana@example.com');
     const badName = await c.post('/api/auth/setup', { username: 'a!', password: PASSWORD });
     assert.equal(badName.status, 400);
     assert.ok(badName.body.error.fields.username);
-
-    const noPassword = await c.post('/api/auth/setup', { username: 'ana' });
-    assert.equal(noPassword.status, 400);
-    assert.ok(noPassword.body.error.fields.password);
 
     const short = await c.post('/api/auth/setup', { username: 'ana', password: 'short' });
     assert.equal(short.status, 400);
@@ -52,6 +48,43 @@ describe('auth', { skip }, () => {
 
     const again = await c.post('/api/auth/setup', { username: 'ana_2', password: PASSWORD });
     assert.equal(again.status, 409);
+  });
+
+  it('setup works without a password, and one can be added right after an OAuth sign-in', async () => {
+    const c = app.client();
+    await app.oauthSignIn(c, 'nopass@example.com');
+    assert.equal((await c.post('/api/auth/setup', { username: 'nopass' })).status, 204);
+    const me = (await c.get('/api/auth/me')).body;
+    assert.equal(me.user.status, 'active');
+    assert.equal(me.hasPassword, false);
+    assert.equal((await c.get('/api/groups')).status, 200);
+
+    // With no password set, the email form fails like any other wrong password.
+    const byEmail = { email: 'nopass@example.com', password: PASSWORD };
+    const denied = await app.client().post('/api/auth/sign-in', byEmail);
+    assert.equal(denied.status, 401);
+    assert.equal(denied.body.error.code, 'invalid_credentials');
+
+    assert.equal((await c.post('/api/auth/password', { password: PASSWORD })).status, 204);
+    assert.equal((await c.get('/api/auth/me')).body.hasPassword, true);
+    assert.equal((await app.client().post('/api/auth/sign-in', byEmail)).status, 204);
+  });
+
+  it('without a password, an old session must sign in again to set one or delete the account', async () => {
+    const c = app.client();
+    await app.oauthSignIn(c, 'stale@example.com');
+    await c.post('/api/auth/setup', { username: 'stale' });
+    const { id } = (await c.get('/api/auth/me')).body.user;
+    await app.ctx.db.query(
+      'UPDATE sessions SET created_at = UTC_TIMESTAMP(3) - INTERVAL 1 HOUR WHERE user_id = ?',
+      [id],
+    );
+    const guess = { password: PASSWORD, currentPassword: 'anything-at-all' };
+    const set = await c.post('/api/auth/password', guess);
+    assert.equal(set.status, 400);
+    assert.match(set.body.error.message, /Sign in again with Google or GitHub/);
+    assert.equal((await c.request('DELETE', '/api/auth/account', {})).status, 400);
+    assert.equal((await c.get('/api/auth/me')).body.hasPassword, false);
   });
 
   it('refuses a username someone already has', async () => {

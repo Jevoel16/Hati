@@ -68,7 +68,7 @@ export async function linkProvider(
 export const isDuplicateKey = (error: unknown) =>
   (error as { errno?: number } | null)?.errno === 1062;
 
-// Ends account setup: the username, plus the first password when the account had none.
+// Ends account setup: the username, plus the first password when one was chosen.
 export async function completeSetup(
   q: Queryable,
   userId: string,
