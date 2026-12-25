@@ -1,0 +1,21 @@
+{
+  "name": "Hati",
+  "short_name": "Hati",
+  "description": "Split shared bills and see who owes whom, live.",
+  "id": "/",
+  "start_url": "/groups",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b6e5f",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    {
+      "src": "/icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -3,7 +3,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--s5);
   padding-block: var(--s3);
+}
+/* Phones find these links in the footer, so the header stays on one line. */
+.site-nav {
+  display: none;
+  gap: var(--s5);
+  margin-left: auto;
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.site-nav a[aria-current='page'] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 main {
@@ -69,6 +92,23 @@ figcaption {
   color: var(--muted);
   font-size: var(--t-sm);
 }
+/* The payment QR section: text beside a piece of the payment dialog. */
+.pay-qr {
+  gap: var(--s5);
+}
+.pay-qr-text {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+}
+.pay-qr-text h2 {
+  font-size: var(--t-2xl);
+}
+.pay-qr-screen img {
+  justify-self: center;
+  border-radius: var(--r1);
+}
+
 .owed {
   color: var(--accent);
 }
@@ -572,8 +612,17 @@ figcaption {
     gap: var(--s7);
     min-height: min(70vh, 40rem);
   }
+  .pay-qr {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: var(--s7);
+  }
 }
 @media (min-width: 48rem) {
+  .site-nav {
+    display: flex;
+  }
   .features,
   .features-plain {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -608,10 +657,4 @@ figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s3);
-}
-
-.site-header-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
 }
