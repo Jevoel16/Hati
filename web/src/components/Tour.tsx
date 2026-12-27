@@ -193,7 +193,7 @@ function TourPreview({ step }: { step: number }) {
 
       {step === 0 && (
         <div className="tour-preview-content">
-          <p className="tour-preview-kicker">NEW GROUP</p>
+          <p className="tour-preview-kicker">New group</p>
           <div className="tour-preview-card">
             <div className="tour-demo-field">
               <span className="tour-demo-label">Group name</span>
@@ -208,10 +208,10 @@ function TourPreview({ step }: { step: number }) {
             </span>
           </div>
           <div className="tour-preview-invite">
-            <span className="tour-demo-label">THEN INVITE YOUR GROUP</span>
+            <span className="tour-demo-label">Then invite your group</span>
             <strong>Share a link or QR code</strong>
             <div className="tour-preview-invite-row">
-              <code>hati.app/join/BA6U2U2K</code>
+              <code>{location.host}/join/BA6U2U2K</code>
               <DemoQr />
             </div>
           </div>
@@ -220,7 +220,7 @@ function TourPreview({ step }: { step: number }) {
 
       {step === 1 && (
         <div className="tour-preview-content">
-          <p className="tour-preview-kicker">ADD EXPENSE</p>
+          <p className="tour-preview-kicker">Add expense</p>
           <div className="tour-preview-card">
             <div className="tour-demo-field">
               <span className="tour-demo-label">What was it?</span>
@@ -294,12 +294,12 @@ function TourPreview({ step }: { step: number }) {
 
       {step === 3 && (
         <div className="tour-preview-content">
-          <p className="tour-preview-kicker">FEWEST PAYMENTS TO SETTLE UP</p>
+          <p className="tour-preview-kicker">Fewest payments to settle up</p>
           <div className="tour-preview-card">
             <div className="tour-demo-settlement">
               <div>
                 <strong>Bea pays you</strong>
-                <span className="tour-demo-label">to settle her balance</span>
+                <span className="tour-demo-label">to settle up</span>
               </div>
               <strong>₱800.00</strong>
             </div>

@@ -524,7 +524,11 @@ figcaption {
   width: clamp(5rem, 24vw, 7rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: conic-gradient(var(--accent) 0 61.8%, var(--owes) 61.8% 83.8%, var(--danger) 83.8%);
+  background: conic-gradient(
+    var(--chart-rent) 0 61.8%,
+    var(--chart-utilities) 61.8% 83.8%,
+    var(--chart-groceries) 83.8%
+  );
 }
 .specimen-pie-legend {
   display: grid;
@@ -551,13 +555,13 @@ figcaption {
   border-radius: 2px;
 }
 .specimen-pie-swatch--rent {
-  background: var(--accent);
+  background: var(--chart-rent);
 }
 .specimen-pie-swatch--utilities {
-  background: var(--owes);
+  background: var(--chart-utilities);
 }
 .specimen-pie-swatch--groceries {
-  background: var(--danger);
+  background: var(--chart-groceries);
 }
 
 .features-plain {

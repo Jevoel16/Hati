@@ -608,8 +608,16 @@ export function SummaryTab() {
               <CategoryChart currency={group.currency} rows={data.byCategory} />
             </Section>
             <Section title="Spending by month">
-              <p className="muted">Monthly totals, oldest to newest.</p>
-              <MonthlyChart currency={group.currency} rows={data.byMonth} />
+              {data.byMonth.length === 0 ? (
+                <EmptyState>
+                  <p>No spending in the last 12 months.</p>
+                </EmptyState>
+              ) : (
+                <>
+                  <p className="muted">Monthly totals, oldest to newest.</p>
+                  <MonthlyChart currency={group.currency} rows={data.byMonth} />
+                </>
+              )}
             </Section>
             <MonthReport groupId={group.id} />
           </div>

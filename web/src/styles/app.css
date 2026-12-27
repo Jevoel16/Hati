@@ -38,6 +38,9 @@
   .shell-header nav .button--quiet {
     padding-inline: var(--s3);
   }
+  .shell-header nav .account-link {
+    padding-inline: 0;
+  }
   .name-rest {
     display: none;
   }
@@ -140,9 +143,7 @@ main {
 }
 .field .password-input .button {
   justify-self: end;
-  min-height: 42px;
   width: auto;
-  margin: 1px;
 }
 /* Pressed shows the password; dropping the underline marks it without moving anything. */
 .password-input .button[aria-pressed='true'] {
@@ -313,17 +314,8 @@ fieldset {
   gap: var(--s3);
 }
 .group-heading {
-  display: grid;
-  gap: var(--s1);
   padding-bottom: var(--s3);
   border-bottom: 1px solid var(--line);
-}
-.group-heading-label {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .group-heading h1 {
   font-family: var(--font-body);
@@ -380,14 +372,13 @@ fieldset {
   background: var(--surface);
 }
 .invite-panel > summary {
+  margin-block: calc(-1 * var(--s2));
+  padding-block: var(--s3);
   cursor: pointer;
 }
 .invite-panel > summary h2 {
   display: inline;
   font-size: var(--t-lg);
-}
-.invite-panel[open] > summary {
-  margin-bottom: var(--s2);
 }
 .code {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -396,14 +387,6 @@ fieldset {
 
 /* Summary charts; the category legend and month list preserve exact accessible values. */
 .summary-category-chart {
-  --chart-rent: var(--accent);
-  --chart-utilities: var(--owes);
-  --chart-groceries: var(--danger);
-  --chart-food: color-mix(in srgb, var(--accent) 50%, var(--owes));
-  --chart-transport: color-mix(in srgb, var(--accent) 50%, var(--danger));
-  --chart-supplies: color-mix(in srgb, var(--owes) 50%, var(--danger));
-  --chart-fun: color-mix(in srgb, var(--accent) 55%, var(--ink));
-  --chart-other: color-mix(in srgb, var(--owes) 55%, var(--muted));
   display: grid;
   grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr);
   align-items: center;
@@ -833,7 +816,7 @@ dialog h1 {
   margin-top: var(--s2);
 }
 .tour-demo-choice {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 var(--s2);
   border: 1px solid var(--line);
   border-radius: var(--r1);

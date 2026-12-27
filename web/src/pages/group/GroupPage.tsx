@@ -85,7 +85,6 @@ export default function GroupPage() {
           <div className="stack stack--lg group-layout">
             <section className="balance-hero">
               <div className="group-heading">
-                <p className="group-heading-label">Group</p>
                 <h1>{data.name}</h1>
               </div>
               {myNet === null ? (
