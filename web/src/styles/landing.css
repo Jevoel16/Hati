@@ -487,14 +487,13 @@ figcaption {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 /* High contrast mode repaints borders and drops backgrounds and shadows: keep the picked
-   option outlined and the arrows and bars drawn. */
+   option outlined and the arrows drawn. */
 @media (forced-colors: active) {
   .specimen-choices .is-picked {
     outline: 2px solid CanvasText;
   }
-  /* Arrows and bars are drawn in the accent; CanvasText keeps them visible. */
-  .flow-arrow,
-  .bar {
+  /* Arrows are drawn in the accent; CanvasText keeps them visible. */
+  .flow-arrow {
     forced-color-adjust: none;
     --accent: CanvasText;
   }
@@ -514,10 +513,6 @@ figcaption {
   font-size: var(--t-xl);
   font-weight: 400;
   color: var(--accent);
-}
-.specimen-bars {
-  display: grid;
-  gap: var(--s3);
 }
 .specimen-pie {
   display: flex;
@@ -563,27 +558,6 @@ figcaption {
 }
 .specimen-pie-swatch--groceries {
   background: var(--danger);
-}
-.specimen-bars li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--s1) var(--s3);
-}
-.bar {
-  grid-column: 1 / -1;
-  display: block;
-  block-size: 8px;
-  border-radius: 999px;
-  background: var(--accent);
-}
-.bar--full {
-  inline-size: 100%;
-}
-.bar--third {
-  inline-size: 36%;
-}
-.bar--quarter {
-  inline-size: 26%;
 }
 
 .features-plain {
@@ -702,12 +676,6 @@ figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s3);
-}
-
-.site-header-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
 }
 
 /* Privacy page: the cookie and storage table. Names wrap so it fits a 360px screen. */
