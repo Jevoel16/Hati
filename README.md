@@ -149,7 +149,7 @@ flowchart LR
 | Front end | React 19.3.1, React Router 7.18.5, Vite 8.3.8, plain CSS, Instrument Serif (self-hosted) |
 | QR codes  | qrcode-generator 2.0.4 (drawing), jsQR 1.4.0 (camera and photo scanning)                 |
 | Back end  | Node.js 26.13.1, Express 5.3.0, ws 8.23.0, Zod 4.6.7, TypeScript 6.0.3                   |
-| Database  | MySQL 8 locally, TiDB Cloud deployed, through mysql2 3.24.6                              |
+| Database  | MySQL 8 locally, TiDB Cloud deployed, through mysql2 3.27.0                              |
 | Hosting   | Vercel (static site, API and WebSocket in one function), TiDB Cloud                      |
 | Analytics | Vercel Web Analytics through @vercel/analytics 2.0.1                                     |
 | Tooling   | node:test through tsx 4.23.15, ESLint 10.15.0, Prettier 3.10.1, GitHub Actions           |
