@@ -115,9 +115,10 @@ Short records of the choices that are not obvious from the code.
 
 - **Problem:** first-time users did not know where to start, and the tour should not come back once they have seen it, on any device.
 - **Options:** a tour library; a new value in `users.status`; a nullable `users.onboarded_at`; the browser's `localStorage`.
-- **Choice:** a hand-written panel driven by `tourReducer` (no dependency), and `users.onboarded_at`, set by `POST /auth/onboarded` the first time the tour is finished or skipped.
+- **Choice:** a hand-written dialog driven by `tourReducer` (no dependency), and `users.onboarded_at`, set by `POST /auth/onboarded` the first time the tour is finished or skipped.
 - **Why not `users.status`:** that column is the account-setup lifecycle, and `requireActive` blocks the API until it is `active`. Folding the tour into it would double its states (active with and without the tour) and let an unseen tour block every route. Whether the tour was seen is a single fact with no data that depends on it, so a timestamp is enough, and the steps themselves live in the client machine. `localStorage` would show the tour again on every new device.
-- **Accessibility:** the panel is not a modal: nothing behind it is made `inert` or `aria-hidden`, so a screen reader can still read the page. Focus moves to each step's heading, a polite live region says "Step 2 of 4", Escape skips it, and the fade runs only when the user allows motion.
+- **Accessibility:** the tour is a native modal `<dialog>` with a small example beside each step, so focus stays inside it until it ends. Focus moves to each step's heading, a polite live region says "Step 2 of 4", Escape skips it, and focus goes to the page when it closes.
+- **Trade-off:** it was first a corner panel that outlined the real buttons and left the page usable. The dialog shows an example of every step, even in an empty account, but the page can't be used until the tour is finished or skipped.
 
 ## 19. The receiver confirms a payment, using its reference number
 

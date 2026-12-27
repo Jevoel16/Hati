@@ -2,14 +2,14 @@
 
 ## Budgets
 
-| Budget                       | Target               | Now (2026-11-14)                              |
-| ---------------------------- | -------------------- | --------------------------------------------- |
-| Initial JavaScript (gzip)    | 170 kB or less       | 89.5 kB app shell; 1.3 kB landing (analytics) |
-| CSS (gzip)                   | -                    | 3.0 kB                                        |
-| Lighthouse, mobile, all four | 90 or higher         | Not measured yet: needs the deployed site     |
-| LCP / INP / CLS              | 2.5 s / 200 ms / 0.1 | Not measured yet                              |
+| Budget                       | Target               | Now (2026-12-27)                                                                      |
+| ---------------------------- | -------------------- | ------------------------------------------------------------------------------------- |
+| Initial JavaScript (gzip)    | 170 kB or less       | 92.5 kB app shell; 2.0 kB landing (theme and analytics)                               |
+| CSS (gzip)                   | -                    | 5.5 kB app; 4.8 kB landing                                                            |
+| Lighthouse, mobile, all four | 90 or higher         | Home: 100 in all four. Sign-in: 100, except SEO 54 because it is `noindex` on purpose |
+| LCP / INP / CLS              | 2.5 s / 200 ms / 0.1 | Home 0.9 s / not measured / 0. Sign-in 1.7 s / not measured / 0                       |
 
-Sizes come from `npm run build`. Record Lighthouse scores here after the first deploy and after any change made for speed.
+Sizes come from `npm run build`, scores from Lighthouse 13.9.1 on the deployed site. INP needs real visits, so Lighthouse can't report it; total blocking time was 0 ms on both pages. Update these after any change made for speed.
 
 ## What keeps it fast
 
