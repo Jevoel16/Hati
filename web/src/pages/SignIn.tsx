@@ -3,7 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { PasswordField, TextField } from '../components/Field.tsx';
 import { FormError, RemoteView, Skeleton, SubmitButton } from '../components/States.tsx';
 import { GitHubIcon, GoogleIcon } from '../components/ProviderIcons.tsx';
-import { ThemeToggle } from '../components/ThemeToggle.tsx';
+import { ThemeToggle, useTheme } from '../components/ThemeToggle.tsx';
 import { Wordmark } from '../components/Wordmark.tsx';
 import { api } from '../lib/api.ts';
 import { useDocumentTitle, useRemote, useSubmission } from '../lib/hooks.ts';
@@ -19,6 +19,7 @@ export default function SignIn() {
   const [submission, run] = useSubmission();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const theme = useTheme();
 
   const requested = params.get('next') ?? '';
   const next = SAFE_NEXT_PATH.test(requested) ? requested : '/groups';
@@ -46,7 +47,7 @@ export default function SignIn() {
           <Link to="/" className="wordmark" reloadDocument>
             <Wordmark />
           </Link>
-          <ThemeToggle />
+          <ThemeToggle {...theme} />
         </div>
         {invited ? (
           <>
@@ -64,10 +65,6 @@ export default function SignIn() {
             That sign-in did not go through. Try again, or use another method.
           </p>
         )}
-        <p className="muted">
-          Signing in saves a cookie that keeps you signed in on this device until you sign out or go
-          7 days without using Hati. See <a href="/privacy">Privacy</a>.
-        </p>
 
         <RemoteView state={providers} onRetry={reloadProviders} skeleton={<Skeleton rows={2} />}>
           {(available) => (

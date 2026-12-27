@@ -163,3 +163,13 @@ p {
   align-items: center;
   min-height: 44px;
 }
+/* Centred on phones, like the footer of the other pages. */
+@media (max-width: 47.99rem) {
+  .site-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+  .footer-nav {
+    justify-content: center;
+  }
+}

@@ -6,7 +6,7 @@ import type { User } from '../lib/types.ts';
 import { Dialog } from './Dialog.tsx';
 import { SetupForm } from './SetupForm.tsx';
 import { ErrorState, Skeleton } from './States.tsx';
-import { ThemeToggle } from './ThemeToggle.tsx';
+import { ThemeToggle, useTheme } from './ThemeToggle.tsx';
 import { TourProvider } from './Tour.tsx';
 import { Wordmark } from './Wordmark.tsx';
 
@@ -38,6 +38,7 @@ export function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [signingOut, run] = useSubmission();
+  const theme = useTheme();
 
   if (state.status === 'loading') {
     return (
@@ -87,7 +88,7 @@ export function Layout() {
             <Wordmark />
           </Link>
           <nav aria-label="Account">
-            <ThemeToggle />
+            <ThemeToggle {...theme} />
             <Link to="/account" className="button button--link account-link">
               {firstName}
               {restOfName.length > 0 && <span className="name-rest"> {restOfName.join(' ')}</span>}
@@ -125,6 +126,7 @@ export function Layout() {
             the <a href="https://github.com/Jevoel16/Hati/blob/main/LICENSE">Sprucetrap License</a>.
             Your theme choice is saved in this browser.
           </p>
+          <ThemeToggle {...theme} />
         </footer>
       </div>
     </TourProvider>

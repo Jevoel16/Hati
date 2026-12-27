@@ -9,14 +9,7 @@ import {
 } from '../lib/theme.ts';
 
 // One button per theme so any choice is one click. The landing pages have the same markup in plain HTML.
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(readTheme);
-
-  const choose = (next: Theme) => {
-    applyTheme(next);
-    setTheme(next);
-  };
-
+export function ThemeToggle({ theme, choose }: { theme: Theme; choose: (theme: Theme) => void }) {
   return (
     <div className="theme-picker" role="group" aria-label="Theme">
       {THEMES.map((t) => (
@@ -35,4 +28,14 @@ export function ThemeToggle() {
       ))}
     </div>
   );
+}
+
+// Kept by the page, so its header and footer pickers always show the same choice.
+export function useTheme() {
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  const choose = (next: Theme) => {
+    applyTheme(next);
+    setTheme(next);
+  };
+  return { theme, choose };
 }

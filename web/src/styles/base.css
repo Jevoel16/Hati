@@ -314,9 +314,6 @@ body {
 .site-footer a {
   color: inherit;
 }
-.site-footer .theme-picker {
-  margin-block: var(--s2);
-}
 .site-footer a:hover {
   color: var(--ink);
 }
@@ -329,6 +326,28 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+/* The theme picker sits in the header on wide screens and in a centred footer on phones. The
+   sign-in page keeps its own at the top, so its footer has none and stays as it is. */
+@media (min-width: 48rem) {
+  .site-footer .theme-picker {
+    display: none;
+  }
+}
+@media (max-width: 47.99rem) {
+  :is(.site-header, .shell-header) .theme-picker {
+    display: none;
+  }
+  .site-footer:has(.theme-picker) {
+    flex-direction: column;
+    text-align: center;
+  }
+  .site-footer:has(.theme-picker) .footer-nav {
+    justify-content: center;
+  }
+  .site-footer .theme-picker {
+    margin-block: var(--s3) var(--s2);
+  }
 }
 .footer-nav a[aria-current='page'] {
   color: var(--ink);

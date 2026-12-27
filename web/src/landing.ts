@@ -4,8 +4,9 @@ import { applyTheme, parseTheme, readTheme, type Theme } from './lib/theme.ts';
 
 inject({ beforeSend });
 
-function setUpThemePicker(picker: HTMLElement) {
-  const buttons = picker.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
+// The header (wide screens) and the footer (phones) each have a picker, and both show the choice.
+function setUpThemePickers() {
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
   const show = (theme: Theme) => {
     for (const b of buttons)
       b.setAttribute('aria-pressed', String(b.dataset.themeOption === theme));
@@ -20,5 +21,4 @@ function setUpThemePicker(picker: HTMLElement) {
   }
 }
 
-const picker = document.querySelector<HTMLElement>('[data-theme-picker]');
-if (picker) setUpThemePicker(picker);
+setUpThemePickers();

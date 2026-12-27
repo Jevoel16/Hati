@@ -38,9 +38,6 @@
   .shell-header nav .button--quiet {
     padding-inline: var(--s3);
   }
-  .shell-header nav .account-link {
-    padding-inline: 0;
-  }
   .name-rest {
     display: none;
   }
