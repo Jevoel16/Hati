@@ -9,6 +9,7 @@ export type SessionWithUser = {
   sessionId: string;
   authMethod: AuthMethod;
   recentOAuth: boolean;
+  hasPassword: boolean;
   user: User;
 };
 
@@ -34,6 +35,7 @@ export async function findAndTouch(
   const rows = await q.query<{
     authMethod: AuthMethod;
     recentOAuth: number;
+    hasPassword: number;
     stale: number;
     id: string;
     name: string;
@@ -45,6 +47,7 @@ export async function findAndTouch(
     `SELECT s.auth_method AS authMethod,
             s.auth_method = 'oauth' AND s.created_at > UTC_TIMESTAMP(3) - INTERVAL ? MINUTE
               AS recentOAuth,
+            u.password_hash IS NOT NULL AS hasPassword,
             s.last_seen_at < UTC_TIMESTAMP(3) - INTERVAL 1 HOUR AS stale,
             u.id, u.name, u.username, u.email, u.status,
             u.onboarded_at IS NOT NULL AS onboarded
@@ -67,6 +70,7 @@ export async function findAndTouch(
     slid: Boolean(row.stale),
     authMethod: row.authMethod,
     recentOAuth: Boolean(row.recentOAuth),
+    hasPassword: Boolean(row.hasPassword),
     user: {
       id: row.id,
       name: row.name,

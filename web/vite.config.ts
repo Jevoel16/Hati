@@ -5,8 +5,10 @@ import { defineConfig, type Plugin } from 'vite';
 const root = import.meta.dirname;
 // The public address, used for canonical and Open Graph URLs and the sitemap.
 const siteUrl = (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, '');
-// The same paths vercel.json rewrites to the app shell in production.
-const APP_ROUTES = /^\/(sign-in|groups|join|account)(\/|$)/;
+// The same paths vercel.json rewrites to the app shell in production. Invite links get their own
+// copy of it, with a link preview.
+const APP_ROUTES = /^\/(sign-in|groups|account)(\/|$)/;
+const INVITE_ROUTES = /^\/join(\/|$)/;
 // Static pages linked from the landing page's footer, each built to <name>/index.html.
 const PAGES = ['how-it-works', 'features', 'faq', 'accessibility', 'privacy'];
 
@@ -18,6 +20,7 @@ const site = (): Plugin => ({
     server.middlewares.use((req, _res, next) => {
       const path = (req.url ?? '').split('?')[0]!.replace(/\/$/, '');
       if (APP_ROUTES.test(req.url ?? '')) req.url = '/app.html';
+      else if (INVITE_ROUTES.test(path)) req.url = '/join.html';
       else if (PAGES.includes(path.slice(1))) req.url = `${path}/index.html`;
       next();
     });
@@ -26,9 +29,10 @@ const site = (): Plugin => ({
   generateBundle() {
     const emit = (fileName: string, source: string) =>
       this.emitFile({ type: 'asset', fileName, source });
+    // /join/ is not listed: link preview bots obey this file, and join.html is noindex anyway.
     emit(
       'robots.txt',
-      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /groups\nDisallow: /join/\nDisallow: /account\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /groups\nDisallow: /account\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
     );
     emit(
       'sitemap.xml',
@@ -51,6 +55,7 @@ export default defineConfig({
       input: {
         index: resolve(root, 'index.html'),
         app: resolve(root, 'app.html'),
+        join: resolve(root, 'join.html'),
         ...Object.fromEntries(PAGES.map((page) => [page, resolve(root, page, 'index.html')])),
       },
     },

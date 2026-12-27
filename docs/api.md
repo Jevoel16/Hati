@@ -65,11 +65,12 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
     "onboarded": true
   },
   "authMethod": "oauth",
-  "recentOAuth": false
+  "recentOAuth": false,
+  "hasPassword": true
 }
 ```
 
-`recentOAuth` is `true` for 10 minutes after a Google or GitHub sign-in, while the password can be changed without the current one.
+`recentOAuth` is `true` for 10 minutes after a Google or GitHub sign-in, while the password can be changed without the current one. `hasPassword` is `false` for an account that only signs in with Google or GitHub.
 
 `POST /auth/sign-in` → `204`
 
@@ -77,13 +78,13 @@ Writes (anything but `GET`) must carry this site's `Origin` header, which browse
 { "email": "ana@example.com", "password": "correct-horse-battery" }
 ```
 
-`POST /auth/setup` → `204`. Finishes a new account: `username` (3 to 20 lowercase letters, numbers or underscores, unique, cannot be changed) and, for an account with no password yet, `password`. `409` with `fields.username` when the username is taken, `409` when the account is already set up.
+`POST /auth/setup` → `204`. Finishes a new account: `username` (3 to 20 lowercase letters, numbers or underscores, unique, cannot be changed) and, optionally for a new account, a first `password`. `409` with `fields.username` when the username is taken, `409` when the account is already set up.
 
 ```json
 { "username": "ana", "password": "correct-horse-battery" }
 ```
 
-`POST /auth/password` → `204`. Changes the password of a set-up account (`currentPassword` is needed unless the session signed in with Google or GitHub in the last 10 minutes).
+`POST /auth/password` → `204`. Changes the password of a set-up account, or sets its first one (`currentPassword` is needed unless the session signed in with Google or GitHub in the last 10 minutes; an account with no password always needs that recent sign-in).
 
 ```json
 { "password": "a-new-long-password", "currentPassword": "correct-horse-battery" }

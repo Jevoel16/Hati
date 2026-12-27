@@ -121,7 +121,7 @@ flowchart LR
   start["GET /api/auth/:provider/start<br/>state + PKCE"] --> provider["Google / GitHub"]
   provider --> callback["GET /api/auth/:provider/callback"]
   callback --> pending["users.status<br/>password_pending"]
-  pending -->|"POST /api/auth/setup<br/>username + password"| active["active"]
+  pending -->|"POST /api/auth/setup<br/>username, optional password"| active["active"]
   active -->|"POST /api/auth/sign-in<br/>email + password"| active
 ```
 
@@ -131,7 +131,7 @@ flowchart LR
 
 ## Data model
 
-From `server/migrations/` (001 creates the tables, 002 adds usernames, 003 adds a payment QR, 004 moves it to `payment_qrs` so a member can save several, 009 lets a deleted account keep its row with the personal data erased).
+From `server/migrations/` (001 creates the tables, 002 adds usernames, 003 adds a payment QR, 004 moves it to `payment_qrs` so a member can save several, 009 lets a deleted account keep its row with the personal data erased, 010 makes the password optional).
 
 ```mermaid
 erDiagram
@@ -205,7 +205,7 @@ TiDB enforces `ENUM` and foreign keys but `CHECK` only when a server setting is 
 
 ## Front end
 
-- **Two kinds of page.** `web/index.html` and the `how-it-works`, `features`, `faq`, `accessibility` and `privacy` pages are static HTML with one small script (`web/src/landing.ts`). `web/app.html` loads the React app (`web/src/main.tsx`), which owns `/sign-in`, `/groups`, `/groups/:id/*`, `/join/:code` and `/account`. Vercel rewrites those paths to `app.html`; the Vite dev server and nginx do the same.
+- **Two kinds of page.** `web/index.html` and the `how-it-works`, `features`, `faq`, `accessibility` and `privacy` pages are static HTML with one small script (`web/src/landing.ts`). `web/app.html` loads the React app (`web/src/main.tsx`), which owns `/sign-in`, `/groups`, `/groups/:id/*`, `/join/:code` and `/account`. Vercel rewrites those paths to `app.html`, except `/join/*`, which gets `web/join.html`: the same shell with a link preview ([decision 23](decisions.md#23-invite-links-have-their-own-page-shell)). The Vite dev server and nginx do the same.
 - **Data.** `web/src/lib/api.ts` wraps `fetch` for the REST API, `web/src/lib/session.tsx` holds the signed-in user, and `web/src/lib/hooks.ts` loads remote data and runs the live connection.
 - **State machines.** Every multi-step flow on the client (remote data, form submission, live connection, QR scan, page shell) is a reducer in `web/src/lib/machines.ts`, rendered with an exhaustive `switch`.
 - **QR codes.** `QrScanner.tsx` reads a QR Ph from the camera or a photo with jsQR; `QrCode.tsx` draws one with qrcode-generator. Only the QR text is sent to the server ([decision 14](decisions.md#14-payment-qrs-decoded-in-the-browser-amount-set-by-the-server)).

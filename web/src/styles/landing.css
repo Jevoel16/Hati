@@ -3,7 +3,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--s5);
   padding-block: var(--s3);
+}
+/* Phones find these links in the footer, so the header stays on one line. */
+.site-nav {
+  display: none;
+  gap: var(--s5);
+  margin-left: auto;
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.site-nav a[aria-current='page'] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 main {
@@ -69,6 +92,23 @@ figcaption {
   color: var(--muted);
   font-size: var(--t-sm);
 }
+/* The payment QR section: text beside a piece of the payment dialog. */
+.pay-qr {
+  gap: var(--s5);
+}
+.pay-qr-text {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+}
+.pay-qr-text h2 {
+  font-size: var(--t-2xl);
+}
+.pay-qr-screen img {
+  justify-self: center;
+  border-radius: var(--r1);
+}
+
 .owed {
   color: var(--accent);
 }
@@ -479,6 +519,51 @@ figcaption {
   display: grid;
   gap: var(--s3);
 }
+.specimen-pie {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.specimen-pie-chart {
+  flex: none;
+  width: clamp(5rem, 24vw, 7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) 0 61.8%, var(--owes) 61.8% 83.8%, var(--danger) 83.8%);
+}
+.specimen-pie-legend {
+  display: grid;
+  flex: 1;
+  gap: var(--s2);
+  min-width: 0;
+}
+.specimen-pie-legend li,
+.specimen-pie-label {
+  display: flex;
+  align-items: center;
+}
+.specimen-pie-legend li {
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.specimen-pie-label {
+  gap: var(--s2);
+}
+.specimen-pie-swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+.specimen-pie-swatch--rent {
+  background: var(--accent);
+}
+.specimen-pie-swatch--utilities {
+  background: var(--owes);
+}
+.specimen-pie-swatch--groceries {
+  background: var(--danger);
+}
 .specimen-bars li {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -572,8 +657,17 @@ figcaption {
     gap: var(--s7);
     min-height: min(70vh, 40rem);
   }
+  .pay-qr {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: var(--s7);
+  }
 }
 @media (min-width: 48rem) {
+  .site-nav {
+    display: flex;
+  }
   .features,
   .features-plain {
     grid-template-columns: repeat(2, minmax(0, 1fr));
