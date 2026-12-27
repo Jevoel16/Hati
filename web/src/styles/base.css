@@ -297,6 +297,10 @@ body {
 #root > .page {
   flex: 1 0 auto;
 }
+/* The sign-in footer is a .page too; only the content above it takes the spare height. */
+#root > .site-footer {
+  flex: none;
+}
 
 /* Quiet on purpose: the links and the credit share one line and wrap on narrow screens. */
 .site-footer {
@@ -328,7 +332,7 @@ body {
   min-height: 44px;
 }
 /* The theme picker sits in the header on wide screens and in a centred footer on phones. The
-   sign-in page keeps its own at the top, so its footer has none and stays as it is. */
+   sign-in page keeps its own at the top at every size. */
 @media (min-width: 48rem) {
   .site-footer .theme-picker {
     display: none;
@@ -338,11 +342,11 @@ body {
   :is(.site-header, .shell-header) .theme-picker {
     display: none;
   }
-  .site-footer:has(.theme-picker) {
+  .site-footer {
     flex-direction: column;
     text-align: center;
   }
-  .site-footer:has(.theme-picker) .footer-nav {
+  .footer-nav {
     justify-content: center;
   }
   .site-footer .theme-picker {
