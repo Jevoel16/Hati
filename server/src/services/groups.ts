@@ -181,10 +181,13 @@ export async function changeCurrency(ctx: Ctx, user: User, groupId: string, curr
 }
 
 export async function regenerateInviteCode(ctx: Ctx, user: User, groupId: string) {
-  await requireAdmin(ctx.db, groupId, user.id);
-  const inviteCode = newInviteCode();
-  await groups.setInviteCode(ctx.db, groupId, inviteCode);
-  return inviteCode;
+  return ctx.db.transaction(async (tx) => {
+    await groups.lock(tx, groupId);
+    await requireAdmin(tx, groupId, user.id);
+    const inviteCode = newInviteCode();
+    await groups.setInviteCode(tx, groupId, inviteCode);
+    return inviteCode;
+  });
 }
 
 export async function deleteGroup(ctx: Ctx, user: User, groupId: string) {

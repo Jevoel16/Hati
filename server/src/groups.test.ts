@@ -488,6 +488,31 @@ describe('entries of someone who left', { skip }, () => {
   });
 });
 
+describe('making a new invite code', { skip }, () => {
+  it('waits for the write before it, so someone who just lost the admin role is refused', async () => {
+    const app = await startTestApp();
+    try {
+      const ana = await app.signUp('code_ana@example.com');
+      const groupId = (await ana.client.post('/api/groups', { name: 'Dorm' })).body.id;
+      const group = `/api/groups/${groupId}`;
+      const { inviteCode } = (await ana.client.get(group)).body;
+
+      let request!: ReturnType<typeof ana.client.post>;
+      await app.ctx.db.transaction(async (tx) => {
+        await tx.query('SELECT id FROM `groups` WHERE id = ? FOR UPDATE', [groupId]);
+        await tx.query("UPDATE group_members SET role = 'member' WHERE group_id = ?", [groupId]);
+        request = ana.client.post(`${group}/invite-code`);
+        // Long enough for the request to check the role, if it did not wait for the lock.
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      });
+      assert.equal((await request).status, 403);
+      assert.equal((await ana.client.get(group)).body.inviteCode, inviteCode);
+    } finally {
+      await app.stop();
+    }
+  });
+});
+
 describe('payments at the limits', { skip }, () => {
   let app: Awaited<ReturnType<typeof startTestApp>>;
   let ana: Person, ben: Person, cara: Person;
