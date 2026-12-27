@@ -519,6 +519,51 @@ figcaption {
   display: grid;
   gap: var(--s3);
 }
+.specimen-pie {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.specimen-pie-chart {
+  flex: none;
+  width: clamp(5rem, 24vw, 7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) 0 61.8%, var(--owes) 61.8% 83.8%, var(--danger) 83.8%);
+}
+.specimen-pie-legend {
+  display: grid;
+  flex: 1;
+  gap: var(--s2);
+  min-width: 0;
+}
+.specimen-pie-legend li,
+.specimen-pie-label {
+  display: flex;
+  align-items: center;
+}
+.specimen-pie-legend li {
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.specimen-pie-label {
+  gap: var(--s2);
+}
+.specimen-pie-swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+.specimen-pie-swatch--rent {
+  background: var(--accent);
+}
+.specimen-pie-swatch--utilities {
+  background: var(--owes);
+}
+.specimen-pie-swatch--groceries {
+  background: var(--danger);
+}
 .specimen-bars li {
   display: grid;
   grid-template-columns: 1fr auto;

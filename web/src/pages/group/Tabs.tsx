@@ -6,10 +6,18 @@ import { api } from '../../lib/api.ts';
 import { describeResults, readFilters, toQuery } from '../../lib/expenseFilters.ts';
 import { usePagedList, useRemote, useSubmission } from '../../lib/hooks.ts';
 import type { More } from '../../lib/machines.ts';
-import { describeBalance, formatDay, formatMoney, formatMonth, todayIso } from '../../lib/money.ts';
+import {
+  describeBalance,
+  formatDay,
+  formatMoney,
+  formatMonth,
+  minorDigits,
+  todayIso,
+} from '../../lib/money.ts';
 import { useUser } from '../../lib/session.tsx';
 import type {
   ActivityEntry,
+  Category,
   Currency,
   Expense,
   Payment,
@@ -124,18 +132,9 @@ function PaymentStatus({ payment, receiver }: { payment: Settlement; receiver: s
   }
 }
 
-function Section({
-  title,
-  tour,
-  children,
-}: {
-  title: string;
-  // Lets the guided tour point at this section.
-  tour?: string;
-  children: ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="stack stack--sm" data-tour={tour}>
+    <section className="stack stack--sm">
       <h2>{title}</h2>
       {children}
     </section>
@@ -168,7 +167,7 @@ export function BalancesTab() {
       <RemoteView state={balances} onRetry={refresh}>
         {(data) => (
           <>
-            <Section title="Everyone’s balance" tour="balances">
+            <Section title="Everyone’s balance">
               <ul className="list" role="list">
                 {data.balances.filter(isShown).map((b) => (
                   <li key={b.userId}>
@@ -183,7 +182,7 @@ export function BalancesTab() {
               </ul>
             </Section>
 
-            <Section title="Fewest payments to settle up" tour="settle-up">
+            <Section title="Fewest payments to settle up">
               {data.payments.length === 0 ? (
                 <EmptyState>
                   <p>Nobody owes anything right now.</p>
@@ -428,29 +427,131 @@ export function ActivityTab() {
   );
 }
 
-function Totals({
+const categoryColors: Record<Category, string> = {
+  rent: 'var(--chart-rent)',
+  utilities: 'var(--chart-utilities)',
+  groceries: 'var(--chart-groceries)',
+  food: 'var(--chart-food)',
+  transport: 'var(--chart-transport)',
+  supplies: 'var(--chart-supplies)',
+  fun: 'var(--chart-fun)',
+  other: 'var(--chart-other)',
+};
+
+const percentFormat = new Intl.NumberFormat('en-PH', {
+  style: 'percent',
+  maximumFractionDigits: 1,
+});
+const shortMonthFormat = new Intl.DateTimeFormat('en-PH', { month: 'short' });
+
+function CategoryChart({
   rows,
   currency,
 }: {
-  rows: { label: string; totalCentavos: number }[];
+  rows: { category: Category; totalCentavos: number }[];
   currency: Currency;
 }) {
-  const largest = Math.max(...rows.map((r) => r.totalCentavos), 1);
+  const total = rows.reduce((sum, row) => sum + row.totalCentavos, 0);
+  let start = 0;
+  const slices = rows.map((row) => {
+    const end = start + (row.totalCentavos / total) * 100;
+    const slice = `${categoryColors[row.category]} ${start}% ${end}%`;
+    start = end;
+    return slice;
+  });
+
   return (
-    <ul className="list" role="list">
-      {rows.map((row) => (
-        <li key={row.label}>
-          <span className="list-title">{row.label}</span>
-          <span className="amount">{formatMoney(row.totalCentavos, currency)}</span>
-          <span className="bar-track" aria-hidden="true">
-            <span
-              className="bar-fill"
-              style={{ display: 'block', width: `${(row.totalCentavos / largest) * 100}%` }}
-            />
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="summary-category-chart">
+      <span
+        className="summary-category-pie"
+        aria-hidden="true"
+        style={{ background: `conic-gradient(${slices.join(', ')})` }}
+      />
+      <ul className="summary-category-legend" role="list">
+        {rows.map((row) => (
+          <li key={row.category}>
+            <span className="summary-category-name">
+              <span
+                className={`summary-category-swatch summary-category-swatch--${row.category}`}
+                aria-hidden="true"
+              />
+              <span>{row.category[0]!.toUpperCase() + row.category.slice(1)}</span>
+            </span>
+            <span className="summary-category-total">
+              <span className="amount">{formatMoney(row.totalCentavos, currency)}</span>
+              <span className="muted">{percentFormat.format(row.totalCentavos / total)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MonthlyChart({
+  rows,
+  currency,
+}: {
+  rows: { month: string; totalCentavos: number }[];
+  currency: Currency;
+}) {
+  const months = [...rows].reverse();
+  const largest = Math.max(...rows.map((row) => row.totalCentavos));
+  const compactMoney = new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency,
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
+
+  return (
+    <div
+      className="monthly-chart-scroll"
+      role="region"
+      aria-label="Monthly spending bar chart. Scroll horizontally to view all months."
+      tabIndex={0}
+    >
+      <div
+        className="monthly-chart"
+        aria-hidden="true"
+        style={{
+          gridTemplateColumns: `repeat(${months.length}, minmax(0, 1fr))`,
+          minWidth: `${months.length * 4}rem`,
+        }}
+      >
+        {months.map((row) => {
+          const [year, month] = row.month.split('-').map(Number) as [number, number];
+          const date = new Date(year, month - 1, 1);
+          const label = formatMonth(row.month);
+          const amount = formatMoney(row.totalCentavos, currency);
+
+          return (
+            <div className="monthly-chart-column" key={row.month} title={`${label}: ${amount}`}>
+              <span className="monthly-chart-amount">
+                {compactMoney.format(row.totalCentavos / 10 ** minorDigits(currency))}
+              </span>
+              <div className="monthly-chart-plot">
+                <span
+                  className="monthly-chart-bar"
+                  style={{ height: `${(row.totalCentavos / largest) * 100}%` }}
+                />
+              </div>
+              <time className="monthly-chart-label" dateTime={`${row.month}-01`}>
+                <span>{shortMonthFormat.format(date)}</span>
+                <span>{year}</span>
+              </time>
+            </div>
+          );
+        })}
+      </div>
+      <ul className="visually-hidden" role="list">
+        {months.map((row) => (
+          <li key={row.month}>
+            {formatMonth(row.month)}: {formatMoney(row.totalCentavos, currency)}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -504,22 +605,11 @@ export function SummaryTab() {
         ) : (
           <div className="stack stack--lg">
             <Section title="Spending by category">
-              <Totals
-                currency={group.currency}
-                rows={data.byCategory.map((c) => ({
-                  label: c.category[0]!.toUpperCase() + c.category.slice(1),
-                  totalCentavos: c.totalCentavos,
-                }))}
-              />
+              <CategoryChart currency={group.currency} rows={data.byCategory} />
             </Section>
             <Section title="Spending by month">
-              <Totals
-                currency={group.currency}
-                rows={data.byMonth.map((m) => ({
-                  label: formatMonth(m.month),
-                  totalCentavos: m.totalCentavos,
-                }))}
-              />
+              <p className="muted">Monthly totals, oldest to newest.</p>
+              <MonthlyChart currency={group.currency} rows={data.byMonth} />
             </Section>
             <MonthReport groupId={group.id} />
           </div>

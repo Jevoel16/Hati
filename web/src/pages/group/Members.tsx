@@ -30,41 +30,45 @@ function InviteSection() {
   };
 
   return (
-    <section className="panel stack stack--sm">
-      <h2>Invite people</h2>
-      <p>
-        Share this link or QR code, or the code <span className="code">{group.inviteCode}</span>.
-      </p>
-      <p className="code" style={{ overflowWrap: 'anywhere' }}>
-        {link}
-      </p>
-      <div className="row">
-        <button type="button" className="button button--quiet" onClick={() => void copyLink()}>
-          Copy link
-        </button>
-        {group.role === 'admin' && (
-          <button
-            type="button"
-            className="button button--link"
-            disabled={submission.status === 'submitting'}
-            onClick={regenerate}
-          >
-            Make a new code
+    <details className="panel invite-panel">
+      <summary>
+        <h2>Invite people</h2>
+      </summary>
+      <div className="stack stack--sm invite-panel-content">
+        <p>
+          Share this link or QR code, or the code <span className="code">{group.inviteCode}</span>.
+        </p>
+        <p className="code" style={{ overflowWrap: 'anywhere' }}>
+          {link}
+        </p>
+        <div className="row">
+          <button type="button" className="button button--quiet" onClick={() => void copyLink()}>
+            Copy link
           </button>
-        )}
+          {group.role === 'admin' && (
+            <button
+              type="button"
+              className="button button--link"
+              disabled={submission.status === 'submitting'}
+              onClick={regenerate}
+            >
+              Make a new code
+            </button>
+          )}
+        </div>
+        <QrCode
+          text={link}
+          label={`QR code to join ${group.name}`}
+          fileName={`hati-invite-${group.inviteCode}`}
+          shareText={`Join ${group.name} on Hati: ${link}`}
+        />
+        <p role="status">
+          {copy === 'copied' && 'Link copied.'}
+          {copy === 'failed' && 'Couldn’t copy. Select the link above and copy it yourself.'}
+        </p>
+        <FormError state={submission} />
       </div>
-      <QrCode
-        text={link}
-        label={`QR code to join ${group.name}`}
-        fileName={`hati-invite-${group.inviteCode}`}
-        shareText={`Join ${group.name} on Hati: ${link}`}
-      />
-      <p role="status">
-        {copy === 'copied' && 'Link copied.'}
-        {copy === 'failed' && 'Couldn’t copy. Select the link above and copy it yourself.'}
-      </p>
-      <FormError state={submission} />
-    </section>
+    </details>
   );
 }
 
@@ -212,7 +216,6 @@ export function MembersTab() {
 
   return (
     <div className="stack stack--lg">
-      <InviteSection />
       <section className="stack stack--sm">
         <h2>
           {active.length} {active.length === 1 ? 'member' : 'members'}
@@ -223,6 +226,7 @@ export function MembersTab() {
           ))}
         </ul>
       </section>
+      <InviteSection />
       {group.role === 'admin' && <AdminSettings />}
     </div>
   );

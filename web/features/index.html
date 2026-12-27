@@ -69,7 +69,6 @@
       <div class="intro-text">
         <h1>Features</h1>
         <p class="lede">What Hati does, from the first shared bill to the last payment.</p>
-        <p class="intro-actions"><a class="button" href="/sign-in">Start a group</a></p>
       </div>
 
       <div class="features">
@@ -149,20 +148,41 @@
           <p>See what the group spent by category and by month.</p>
           <div class="specimen">
             <p class="specimen-label">November</p>
-            <ul class="specimen-bars" role="list">
-              <li>
-                <span>Rent</span><span class="num">₱12,000.00</span>
-                <span class="bar bar--full" aria-hidden="true"></span>
-              </li>
-              <li>
-                <span>Utilities</span><span class="num">₱4,260.00</span>
-                <span class="bar bar--third" aria-hidden="true"></span>
-              </li>
-              <li>
-                <span>Groceries</span><span class="num">₱3,150.00</span>
-                <span class="bar bar--quarter" aria-hidden="true"></span>
-              </li>
-            </ul>
+            <div class="specimen-pie">
+              <span class="specimen-pie-chart" aria-hidden="true"></span>
+              <ul class="specimen-pie-legend" role="list">
+                <li>
+                  <span class="specimen-pie-label">
+                    <span
+                      class="specimen-pie-swatch specimen-pie-swatch--rent"
+                      aria-hidden="true"
+                    ></span>
+                    <span>Rent</span>
+                  </span>
+                  <span class="num">₱12,000.00</span>
+                </li>
+                <li>
+                  <span class="specimen-pie-label">
+                    <span
+                      class="specimen-pie-swatch specimen-pie-swatch--utilities"
+                      aria-hidden="true"
+                    ></span>
+                    <span>Utilities</span>
+                  </span>
+                  <span class="num">₱4,260.00</span>
+                </li>
+                <li>
+                  <span class="specimen-pie-label">
+                    <span
+                      class="specimen-pie-swatch specimen-pie-swatch--groceries"
+                      aria-hidden="true"
+                    ></span>
+                    <span>Groceries</span>
+                  </span>
+                  <span class="num">₱3,150.00</span>
+                </li>
+              </ul>
+            </div>
           </div>
         </article>
       </div>

@@ -84,7 +84,10 @@ export default function GroupPage() {
         return (
           <div className="stack stack--lg group-layout">
             <section className="balance-hero">
-              <h1>{data.name}</h1>
+              <div className="group-heading">
+                <p className="group-heading-label">Group</p>
+                <h1>{data.name}</h1>
+              </div>
               {myNet === null ? (
                 <span className="skeleton skeleton--hero" />
               ) : (
@@ -99,7 +102,6 @@ export default function GroupPage() {
                 <button
                   type="button"
                   className="button"
-                  data-tour="add-expense"
                   onClick={() => setDialog({ kind: 'expense' })}
                 >
                   Add expense
